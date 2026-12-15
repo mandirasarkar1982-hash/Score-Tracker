@@ -261,6 +261,28 @@ html[data-app=light] .comm b{color:var(--cr)}
 .stat3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center}.stat3 b{display:block;font:600 40px 'Open Sans',sans-serif}
 .sg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}.sg div{background:var(--pn2);border-radius:12px;padding:6px 2px}.sg b{display:block;font:600 22px 'Open Sans',sans-serif}.sg small{font-size:13px;color:var(--mu)}
 </style>
+<style>
+.um-score{background:var(--sp);color:var(--on);border-radius:24px;padding:22px;text-align:center;background-image:radial-gradient(circle at 85% 15%,rgba(255,255,255,.24),transparent 45%)}
+.um-score .big{font:600 clamp(48px,12vw,68px)/1 'Open Sans',sans-serif;letter-spacing:-2px}
+.um-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.um-key{min-height:62px;border:1px solid var(--ln);border-radius:15px;background:var(--pn2);font-size:21px;font-weight:600}
+.um-key small{display:block;font-size:10px;color:var(--mu);font-weight:600}
+.um-key.bound{background:color-mix(in srgb,var(--sp) 24%,var(--pn2))}.um-key.wicket{background:#a51f42;color:#fff}
+.um-player{padding:12px;border-radius:15px;background:var(--pn2)}.um-player.active{outline:2px solid var(--gold)}
+.um-player b{display:block;font-size:18px}.um-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.um-ball{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;background:var(--pn2);margin-top:7px}.um-ball i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--pn);font-style:normal;font-weight:600}
+@media(max-width:430px){.um-grid{gap:6px}.um-key{min-height:56px}}
+
+.ref-score{background:linear-gradient(135deg,#087b52,#064b3b);color:#fff;border-radius:24px;padding:22px;text-align:center;background-image:radial-gradient(circle at 85% 15%,rgba(255,255,255,.22),transparent 45%)}
+.ref-score .big{font:600 clamp(48px,12vw,68px)/1 'Open Sans',sans-serif;letter-spacing:-2px}
+.ref-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ref-key{min-height:62px;border:1px solid var(--ln);border-radius:15px;background:var(--pn2);font-size:16px;font-weight:600;padding:8px}
+.ref-key b{display:block;font-size:22px}
+.ref-event{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:12px;background:var(--pn2);margin-top:7px}
+.ref-event i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--pn);font-style:normal;font-weight:600}
+.ref-team{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:430px){.ref-grid{gap:6px}.ref-key{min-height:56px;font-size:14px}}
+</style>
 
 <style>
 .nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:40;width:min(560px,calc(100% - 20px));background:var(--pn);border:1px solid var(--ln);border-radius:26px;box-shadow:0 14px 40px rgba(0,0,0,.35);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px}
@@ -289,7 +311,7 @@ html[data-app=light] .comm b{color:var(--cr)}
 <button data-a="go" data-p="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
 <button data-a="go" data-p="season"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v3M9 17h6v4H9z"/></svg>Season</button>
 <button data-a="play" class="add" aria-label="Play or add stats"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>Play</button>
-<button data-a="go" data-p="missions"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Missions<span class="nb" id="misN"></span></button>
+<button data-a="go" data-p="umpire" id="officialNav"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 17l2-5 4-4 4 4-4 4H7zM13 7l2-2 4 4-2 2M5 5l3 3"/></svg><span id="officialNavLabel">Umpire</span><span id="misN" style="display:none"></span></button>
 <button data-a="go" data-p="cards"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 16h6"/><circle cx="12" cy="12" r="2"/></svg>Cards</button>
 </nav>
 <div class="scrim" id="scrim" data-a="drawer"></div>
@@ -476,8 +498,74 @@ const coinI='<i>₵</i>';
 function jersey(kit,c){const id='j'+uid();const pat=kit=='kit-stripes'?[20,38,56,74].map(x=>`<rect x="${x}" y="0" width="8" height="100" fill="#fff" opacity=".9"/>`).join(''):kit=='kit-hoops'?[30,50,70].map(y=>`<rect x="0" y="${y}" width="100" height="9" fill="#fff" opacity=".9"/>`).join(''):kit=='kit-sash'?'<polygon points="22,10 40,10 80,95 62,95" fill="#fff" opacity=".9"/>':'';
  return`<svg class="jer" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${id}"><path d="M30 10 L42 5 Q50 13 58 5 L70 10 L90 26 L79 41 L70 34 L70 95 L30 95 L30 34 L21 41 L10 26 Z"/></clipPath></defs><g clip-path="url(#${id})"><rect width="100" height="100" fill="${c}"/>${pat}<rect width="100" height="100" fill="url(#shine)" opacity=".35"/></g><path d="M30 10 L42 5 Q50 13 58 5 L70 10 L90 26 L79 41 L70 34 L70 95 L30 95 L30 34 L21 41 L10 26 Z" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="2"/><path d="M42 5 Q50 13 58 5" fill="none" stroke="#fff" stroke-width="3"/></svg>`}
 
+
+/* ================= REFEREE MODE (local prototype) ================= */
+const RK='sportsHubRefereeMode_v1';
+let R=null;
+try{R=JSON.parse(localStorage.getItem(RK)||'null')}catch(e){R=null}
+const rSave=()=>{try{localStorage.setItem(RK,JSON.stringify(R));return true}catch(e){toast('Referee save failed: browser storage is full');return false}};
+const rNames=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean);
+const rTeam=k=>R.setup[k==='A'?'teamA':'teamB'];
+const rRoster=k=>R.setup[k==='A'?'playersA':'playersB'];
+const rClock=()=>Math.max(0,(R.elapsed||0)+(R.running?Date.now()-R.startedAt:0));
+const rClockText=()=>{let sec=Math.floor(rClock()/1000);const mins=Math.floor(sec/60);sec%=60;return `${String(mins).padStart(2,'0')}:${String(sec).padStart(2,'0')}`};
+function rSetup(){
+ const d=R?.setup||{teamA:'Team A',teamB:'Team B',playersA:'Arin, Abhigyan, Shirshok, Shreyan, Arya, Baibhav',playersB:'Opponent 1, Opponent 2, Opponent 3, Opponent 4, Opponent 5, Opponent 6',halfMinutes:20};
+ return `<div class="ph"><h1>Referee Mode</h1><p>Simple live match control for the football referee.</p></div>
+ <section class="card"><div class="sh"><h2 style="font-size:28px">Match setup</h2><span class="pill fb">FOOTBALL</span></div>
+ <label class="f" for="rfTeamA">Home team</label><input class="in" id="rfTeamA" maxlength="30" value="${safe(d.teamA)}">
+ <label class="f" for="rfPlayersA">Home players (comma separated)</label><textarea class="in" id="rfPlayersA">${safe(d.playersA)}</textarea>
+ <label class="f" for="rfTeamB">Away team</label><input class="in" id="rfTeamB" maxlength="30" value="${safe(d.teamB)}">
+ <label class="f" for="rfPlayersB">Away players (comma separated)</label><textarea class="in" id="rfPlayersB">${safe(d.playersB)}</textarea>
+ <div class="g2"><div><label class="f" for="rfHalf">Half length</label><select class="in" id="rfHalf">${[5,10,15,20,25,30,35,40,45].map(n=>`<option value="${n}" ${+(d.halfMinutes||20)===n?'selected':''}>${n} minutes</option>`).join('')}</select></div>
+ <div><label class="f" for="rfKick">Kick-off team</label><select class="in" id="rfKick"><option value="A">${safe(d.teamA)}</option><option value="B">${safe(d.teamB)}</option></select></div></div>
+ <button class="btn w" style="margin-top:16px" data-a="rfStart">⚽ START MATCH</button>
+ ${R?`<button class="btn g w" style="margin-top:8px" data-a="rfResume">↗ Resume saved match (${R.scoreA}–${R.scoreB}, ${rClockText()})</button><button class="btn g w" style="margin-top:8px" data-a="rfNew">Start a new match</button>`:''}
+ <p class="mu small" style="margin-top:12px">Referee events are auto-saved separately in this browser. This prototype does not yet update league statistics.</p></section>`;
+}
+function rScore(){
+ if(!R)return rSetup();
+ const events=[...R.events].reverse(),halfLabel=R.half===1?'FIRST HALF':R.half===2?'SECOND HALF':'FULL TIME';
+ const eventCounts=['goal','foul','yellow','red','offside','corner','freekick','penalty','sub'].map(k=>({kind:k,count:R.events.filter(e=>e.kind===k).length}));
+ const eventNames={goal:'Goals',foul:'Fouls',yellow:'Yellow cards',red:'Red cards',offside:'Offsides',corner:'Corners',freekick:'Free kicks',penalty:'Penalties',sub:'Substitutions'};
+ const eventIcons={goal:'⚽',foul:'🚩',yellow:'🟨',red:'🟥',offside:'↗',corner:'⚑',freekick:'〰',penalty:'🎯',sub:'🔄'};
+ return `<div class="ph phr"><div><h1>Referee Mode</h1><p>${safe(rTeam('A'))} vs ${safe(rTeam('B'))}</p></div><span class="pill ${R.ended?'gd':'fb'}">${R.ended?'FULL TIME':'● LIVE'}</span></div>
+ <section class="ref-score"><div class="small" style="font-weight:600">${halfLabel}</div>
+ <div class="ref-team" style="align-items:center;margin:10px 0"><div><div style="font-weight:600;font-size:14px">${safe(rTeam('A'))}</div><div class="big">${R.scoreA}</div></div><div><div style="font-weight:600;font-size:14px">${safe(rTeam('B'))}</div><div class="big">${R.scoreB}</div></div></div>
+ <div style="font:600 30px 'Open Sans',sans-serif" id="rfClock">${rClockText()}</div><div class="hc" style="justify-content:center"><span>${R.half===1?'1st half':R.half===2?'2nd half':'Finished'}</span><span>🟨 ${R.yellowA+R.yellowB}</span><span>🟥 ${R.redA+R.redB}</span>${R.stoppage?`<span>+${R.stoppage} min added</span>`:''}</div></section>
+ <section class="sec card"><div class="sh"><h2 style="font-size:24px">Match controls</h2><span class="pill">${R.running?'CLOCK RUNNING':'CLOCK PAUSED'}</span></div>
+ <div class="um-actions"><button class="btn ${R.running?'g':''}" data-a="rfClockToggle">${R.running?'⏸ Pause clock':'▶ Resume clock'}</button><button class="btn g" data-a="rfAddTime">＋ Add stoppage time</button>
+ <button class="btn g" data-a="rfHalfTime" ${R.half!==1||R.ended?'disabled':''}>⏸ Half-time</button><button class="btn g" data-a="rfSecondHalf" ${R.half!==1||R.ended?'disabled':''}>▶ Start second half</button></div></section>
+ ${!R.ended?`<section class="sec card"><h2 style="font-size:24px;margin-bottom:10px">Quick decisions</h2><div class="ref-grid">
+ <button class="ref-key" data-a="rfQuickGoal" data-team="A"><b>⚽</b>Goal · ${safe(rTeam('A'))}</button><button class="ref-key" data-a="rfQuickGoal" data-team="B"><b>⚽</b>Goal · ${safe(rTeam('B'))}</button><button class="ref-key" data-a="rfEvent" data-k="yellow"><b>🟨</b>Yellow card</button><button class="ref-key" data-a="rfEvent" data-k="red"><b>🟥</b>Red card</button>
+ <button class="ref-key" data-a="rfEvent" data-k="foul"><b>🚩</b>Foul</button><button class="ref-key" data-a="rfEvent" data-k="offside"><b>↗</b>Offside</button><button class="ref-key" data-a="rfEvent" data-k="corner"><b>⚑</b>Corner</button>
+ <button class="ref-key" data-a="rfEvent" data-k="freekick"><b>〰</b>Free kick</button><button class="ref-key" data-a="rfEvent" data-k="penalty"><b>🎯</b>Penalty awarded</button><button class="ref-key" data-a="rfEvent" data-k="sub"><b>🔄</b>Substitution</button></div></section>`:''}
+ <section class="sec card"><div class="sh"><h2 style="font-size:24px">Match event summary</h2><span class="pill">${R.events.length} events</span></div><div class="ref-grid">${eventCounts.map(x=>`<div class="ref-key" style="cursor:default"><b>${eventIcons[x.kind]}</b>${eventNames[x.kind]}<strong style="font-size:22px">${x.count}</strong></div>`).join('')}</div></section>
+ <section class="sec card"><div class="sh"><h2 style="font-size:24px">Complete match event log</h2><span class="pill">${R.events.length} recorded</span></div>
+ ${events.map(e=>`<div class="ref-event"><i>${e.icon}</i><div style="flex:1"><b>${safe(e.title)}</b><div class="mu small">${safe(e.detail||'')} · ${e.minute}'</div></div></div>`).join('')||'<p class="empty">No events yet. Start the clock and record the first decision.</p>'}</section>
+ <section class="sec card"><h2 style="font-size:24px;margin-bottom:10px">Corrections & finish</h2><div class="um-actions">
+ <button class="btn g" data-a="rfUndo" ${R.events.length?'':'disabled'}>↶ Undo event</button><button class="btn g" data-a="rfEdit" ${R.events.length?'':'disabled'}>✎ Edit last event</button>
+ <button class="btn d" data-a="rfEnd">🏁 End match</button><button class="btn g" data-a="rfSetup">⚙ Match setup</button></div></section>`;
+}
+function rPush(kind,title,detail,icon,team=null,player=null){
+ const before=JSON.parse(JSON.stringify(R));const ev={kind,title,detail,icon,team,player,minute:Math.max(1,Math.ceil(rClock()/60000)),before};
+ if(kind==='goal'){if(team==='A')R.scoreA++;else R.scoreB++}
+ if(kind==='yellow'){if(team==='A')R.yellowA++;else R.yellowB++}
+ if(kind==='red'){if(team==='A')R.redA++;else R.redB++}
+ R.events.push(ev);rSave();render();toast(title+' recorded');
+}
+function rEventModal(kind){
+ const names={goal:'Goal',yellow:'Yellow card',red:'Red card',foul:'Foul',offside:'Offside',corner:'Corner',freekick:'Free kick',penalty:'Penalty awarded',sub:'Substitution'};
+ const icons={goal:'⚽',yellow:'🟨',red:'🟥',foul:'🚩',offside:'↗',corner:'⚑',freekick:'〰',penalty:'🎯',sub:'🔄'};
+ modal(`<h2 style="font-size:26px">${names[kind]}</h2><label class="f" for="rfEventTeam">Team</label><select class="in" id="rfEventTeam">${['A','B'].map(k=>`<option value="${k}">${safe(rTeam(k))}</option>`).join('')}</select>
+ <label class="f" for="rfEventPlayer">Player (optional)</label><select class="in" id="rfEventPlayer"><option value="">Select player</option>${['A','B'].flatMap(k=>rRoster(k).map(n=>`<option value="${safe(n)}">${safe(n)} · ${safe(rTeam(k))}</option>`)).join('')}</select>
+ ${kind==='sub'?`<label class="f" for="rfSubOut">Player coming off</label><select class="in" id="rfSubOut">${['A','B'].flatMap(k=>rRoster(k).map(n=>`<option>${safe(n)}</option>`)).join('')}</select><label class="f" for="rfSubIn">Player coming on</label><input class="in" id="rfSubIn" placeholder="Substitute name">`:''}
+ <label class="f" for="rfEventNote">Note (optional)</label><input class="in" id="rfEventNote" maxlength="80" placeholder="Short match note">
+ <button class="btn w" style="margin-top:14px" data-a="rfEventConfirm" data-k="${kind}">CONFIRM ${names[kind].toUpperCase()}</button>`);
+}
+
 /* ================= PAGES ================= */
-const PG={};
+const PG={umpire:()=>U?uScore():uSetup(),referee:()=>R?rScore():rSetup()};
 PG.home=()=>{const me=P(D.me);const all={};MS.forEach(m=>all[m]=D.entries.reduce((a,e)=>a+(e.metric==m?e.amount:0),0));
  const up=D.schedule.filter(s=>s.date>=today()).sort(byOld)[0];const rec=D.entries.slice().sort(byNew).slice(0,4);const y=curYM();const st=stand(y);const myR=st.findIndex(x=>x.p.id==D.me)+1;
  const x=me?xpTot(me.id):0,t=tier(x),ch=me?chal(me.id):null;
@@ -667,11 +755,63 @@ PG.settings=()=>{const th=[['navy','Dark navy','linear-gradient(135deg,#070e24,#
  <div class="card"><h2 style="font-size:28px;margin-bottom:12px">League info</h2><div class="stat3"><div><b>${D.players.length}</b><span class="mu">Players</span></div><div><b>${D.entries.length}</b><span class="mu">Entries</span></div><div><b>${D.matches.length}</b><span class="mu">Matches</span></div></div>
  <p class="mu small">Season ${sNo(curYM())} · first season ${ymLab(startYM())}.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn g s" data-a="reseed">Load sample league</button><button class="btn d s" data-a="wipe">Start a fresh league</button></div></div></section>`};
 
+/* ================= UMPIRE MODE (local prototype) ================= */
+const UK='sportsHubUmpireMode_v1';
+let U=null;
+let UToss=null;
+try{U=JSON.parse(localStorage.getItem(UK)||'null')}catch(e){U=null}
+const uNames=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean);
+const uSave=()=>{try{localStorage.setItem(UK,JSON.stringify(U));return true}catch(e){toast('Umpire save failed: browser storage is full');return false}};
+const uTeam=k=>U.setup[k==='A'?'teamA':'teamB'];
+const uRoster=k=>String(U.setup[k==='A'?'playersA':'playersB']||'').split(',').map(n=>n.trim()).filter(Boolean);
+const uBatTeam=()=>uTeam(U.batting),uFieldTeam=()=>uTeam(U.fielding);
+const uOver=()=>`${Math.floor(U.legal/6)}.${U.legal%6}`;
+const uRate=()=>U.legal?((U.total/(U.legal/6)).toFixed(2)):'0.00';
+const uSnap=()=>JSON.parse(JSON.stringify(U));
+function uSetup(){
+ const d=U?.setup||{teamA:'Team A',teamB:'Team B',playersA:'Arin, Abhigyan, Shirshok, Shreyan, Arya, Baibhav',playersB:'Opponent 1, Opponent 2, Opponent 3, Opponent 4, Opponent 5, Opponent 6',overs:10};
+ return `<div class="ph"><h1>Umpire Mode</h1><p>Simple, quick cricket scoring for the person officiating the match.</p></div>
+ <section class="card"><div class="sh"><h2 style="font-size:28px">Match setup</h2><span class="pill gd">STAGE 1</span></div>
+ <label class="f" for="umTeamA">Team A</label><input class="in" id="umTeamA" maxlength="30" value="${safe(d.teamA)}">
+ <label class="f" for="umPlayersA">Team A players (comma separated)</label><textarea class="in" id="umPlayersA" placeholder="Player 1, Player 2, Player 3">${safe(d.playersA)}</textarea>
+ <label class="f" for="umTeamB">Team B</label><input class="in" id="umTeamB" maxlength="30" value="${safe(d.teamB)}">
+ <label class="f" for="umPlayersB">Team B players (comma separated)</label><textarea class="in" id="umPlayersB">${safe(d.playersB)}</textarea>
+ <div class="g2"><div><label class="f" for="umOvers">Overs per innings</label><select class="in" id="umOvers">${[5,6,8,10,12,15,20,25,50].map(n=>`<option value="${n}" ${+(d.overs||10)===n?'selected':''}>${n} overs</option>`).join('')}</select></div><div><label class="f">🪙 Match toss</label><button class="btn g w" style="min-height:54px" data-a="umToss">🪙 TOSS THE COIN</button><p class="mu small" style="margin:6px 0 0">The toss winner gets to choose whether to bat or field first.</p>${UToss?`<p class="small" style="margin:8px 0 0;font-weight:700">${safe(UToss.winnerName)} won the toss and chose to ${UToss.choice.toLowerCase()}.</p>`:'<p class="mu small" style="margin:8px 0 0">Toss not conducted yet.</p>'}</div></div>
+ <button class="btn w" style="margin-top:16px" data-a="umStart">🏏 START MATCH</button>
+ ${U?`<button class="btn g w" style="margin-top:8px" data-a="umResume">↗ Resume saved match (${U.total}/${U.wickets}, ${uOver()} overs)</button><button class="btn g w" style="margin-top:8px" data-a="umNew">Start a new match</button>`:''}
+ <p class="mu small" style="margin-top:12px">Your umpire score is saved separately in this browser. It does not change league stats in this prototype.</p></section>`;
+}
+function uScore(){
+ if(!U)return uSetup();
+ const s=U.batters[U.striker],ns=U.batters[1-U.striker],recent=U.events.slice(-8).reverse();
+ const legalLeft=Math.max(0,U.setup.overs*6-U.legal),overs=`${uOver()} / ${U.setup.overs}`;
+ return `<div class="ph phr"><div><h1>Live scoring</h1><p>${safe(uBatTeam())} batting · ${safe(uFieldTeam())} fielding</p></div><span class="pill ${U.ended?'gd':'fb'}">${U.ended?'INNINGS ENDED':'● LIVE'}</span></div>
+ <section class="um-score"><div class="small" style="font-weight:600;opacity:.9">INNINGS ${U.innings} · ${safe(uBatTeam().toUpperCase())}</div><div class="big">${U.total}/${U.wickets}</div><div style="font-weight:600">${overs} OVERS</div><div class="hc" style="justify-content:center"><span>CRR ${uRate()}</span><span>${legalLeft} legal balls left</span>${U.target?`<span>Target ${U.target}</span>`:''}${U.first?`<span>1st inns ${U.first.score}/${U.first.wickets}</span>`:''}</div></section>
+ <section class="g2 sec"><div class="um-player ${U.striker===0?'active':''}"><div class="small mu">STRIKER ${U.striker===0?'●':''}</div><b>${safe(s.name)}</b><span>${s.runs} runs · ${s.balls} balls</span></div><div class="um-player ${U.striker===1?'active':''}"><div class="small mu">NON-STRIKER ${U.striker===1?'●':''}</div><b>${safe(ns.name)}</b><span>${ns.runs} runs · ${ns.balls} balls</span></div></section>
+ <section class="card sec"><div class="sh"><h2 style="font-size:23px">Current bowler</h2><button class="lnk" data-a="umBowler">Change</button></div><div style="display:flex;justify-content:space-between;gap:12px"><b>${safe(U.bowler)}</b><b>${U.bowlerWickets}/${U.bowlerRuns}</b></div><div class="small mu">Wickets / runs conceded</div><hr><b class="small">THIS OVER</b><div class="hc">${U.overEvents.map(x=>`<span>${safe(x.label)}</span>`).join('')||'<span class="mu small">Waiting for first ball</span>'}</div></section>
+ <section class="card"><h2 style="font-size:24px">Record delivery</h2><p class="mu small">Tap the result. Extras and wickets ask for one quick detail.</p><div class="um-grid">${[0,1,2,3].map(n=>`<button class="um-key" data-a="umRun" data-n="${n}">${n}<small>${n?'RUN'+(n>1?'S':''):'DOT BALL'}</small></button>`).join('')}<button class="um-key bound" data-a="umRun" data-n="4">4<small>BOUNDARY</small></button><button class="um-key bound" data-a="umRun" data-n="6">6<small>SIX</small></button><button class="um-key" data-a="umExtra" data-k="wide">WD<small>WIDE</small></button><button class="um-key" data-a="umExtra" data-k="noball">NB<small>NO-BALL</small></button><button class="um-key" data-a="umExtra" data-k="bye">B<small>BYE</small></button><button class="um-key" data-a="umExtra" data-k="legbye">LB<small>LEG-BYE</small></button><button class="um-key wicket" style="grid-column:span 2" data-a="umWicket">WICKET<small style="color:#ffe3e9">RECORD DISMISSAL</small></button></div></section>
+ ${U.ended?`<section class="card"><h2 style="font-size:23px">${U.innings===1?'Innings complete':'Match complete'}</h2>${U.innings===1?`<p class="mu">${safe(uBatTeam())} finished on ${U.total}/${U.wickets}. Start the chase when ready.</p><button class="btn w" data-a="umSecond">START SECOND INNINGS →</button>`:`<p class="mu">${safe(uBatTeam())} finished on ${U.total}/${U.wickets}. Target was ${U.target}.</p><button class="btn g w" data-a="umSetup">BACK TO UMPIRE SETUP</button>`}</section>`:`<section class="card"><h2 style="font-size:23px">Quick controls</h2><div class="um-actions"><button class="btn g" data-a="umUndo" ${U.events.length?'':'disabled'}>↶ Undo last</button><button class="btn g" data-a="umEdit" ${U.events.length?'':'disabled'}>✎ Edit delivery</button><button class="btn g" data-a="umStrike">⇄ Swap strike</button><button class="btn g" data-a="umEnd">End innings</button></div></section>`}
+ <section class="card"><div class="sh"><h2 style="font-size:23px">Ball-by-ball</h2><span class="pill">${U.events.length} deliveries</span></div>${recent.map(e=>`<div class="um-ball"><i>${safe(e.label)}</i><div style="flex:1"><b>${safe(e.description)}</b><div class="mu small">${safe(e.overLabel)}</div></div><b>${e.totalAfter}</b></div>`).join('')||'<p class="mu small">No deliveries recorded yet.</p>'}</section>
+ <div class="card"><b>✓ Auto-save is on</b><p class="mu small" style="margin:4px 0 0">The score is saved in this browser after every delivery.</p></div>`;
+}
+function uRender(){ $('main').innerHTML=U?uScore():uSetup(); }
+function uRecord(d){
+ if(!U||U.ended)return;const before=uSnap(),legal=d.legal!==false,bat=U.batters[U.striker];
+ bat.balls+=legal?1:0;bat.runs+=d.batRuns||0;U.total+=d.total||0;U.extras+=d.extraRuns||0;U.bowlerRuns+=d.bowlerRuns??d.total??0;
+ if(d.wicket){U.wickets++;if(d.wicket!=='run out')U.bowlerWickets++}if(legal)U.legal++;
+ const prev=U.legal-(legal?1:0),label=d.label||String(d.total||0),ev={...d,before,label,description:d.description||label,overLabel:`${Math.floor(prev/6)}.${prev%6} → ${uOver()}`,totalAfter:`${U.total}/${U.wickets}`};
+ U.events.push(ev);U.overEvents.push({label,legal});
+ const completed=U.overEvents.filter(x=>x.legal).length>=6;
+ if(completed){U.overEvents=[];U.striker=1-U.striker;U.needBowler=true}else if(d.swap!==false&&((d.batRuns||0)+(d.extraRuns||0))%2===1)U.striker=1-U.striker;
+ if(U.wickets>=uRoster(U.batting).length-1||U.legal>=U.setup.overs*6)U.ended=true;
+ uSave();uRender();if(completed&&!U.ended)setTimeout(()=>{if(U&&U.needBowler)A.umBowler()},80);if(U.ended)toast('Innings complete');
+}
+
 /* ================= RENDER ================= */
-const DL=[['Play',[['home','Home','home'],['live','Live match centre','live'],['missions','Missions','target'],['cards','Players & cards','cards'],['badges','Badges','badge'],['rivals','Rivalries','vs'],['season','Season & Hall of Fame','trophy'],['shop','Rewards shop','shop']]],['League',[['add','Add stats','plus'],['calendar','Calendar','cal'],['history','History','hist'],['analytics','Stats & XP','chart'],['teams','Teams','team'],['gallery','Match gallery','cam']]],['You',[['notifications','Notifications','bell'],['settings','Settings & backup','gear'],['profile','Profile','user']]]];
-function drawer(){const me=P(D.me);$('drawer').innerHTML=`<div class="adm"><span class="av l" style="background:rgba(255,255,255,.92)">${safe((D.admin||'A')[0]).toUpperCase()}</span><div><div style="font-weight:600;font-size:19px">${safe(D.admin)}</div><div style="opacity:.9;font-size:14px">League Administrator${me?' · playing as '+safe(me.name):''}</div></div></div>${DL.map(g=>`<div class="dg">${g[0]}</div>`+g[1].map(d=>`<button class="dl ${S.page==d[0]?'on':''}" data-a="go" data-p="${d[0]}">${ic(d[2])}${d[1]}</button>`).join('')).join('')}`}
+const DL=[['Play',[['home','Home','home'],['live','Live match centre','live'],['umpire','Umpire Mode','target'],['missions','Missions','target'],['cards','Players & cards','cards'],['badges','Badges','badge'],['rivals','Rivalries','vs'],['season','Season & Hall of Fame','trophy'],['shop','Rewards shop','shop']]],['League',[['add','Add stats','plus'],['calendar','Calendar','cal'],['history','History','hist'],['analytics','Stats & XP','chart'],['teams','Teams','team'],['gallery','Match gallery','cam']]],['You',[['notifications','Notifications','bell'],['settings','Settings & backup','gear'],['profile','Profile','user']]]];
+function drawer(){const me=P(D.me);const groups=DL.map(g=>[g[0],g[1].map(d=>d[0]==='umpire'?(S.sport==='football'?['referee','Referee Mode',d[2]]:['umpire','Umpire Mode',d[2]]):d)]);$('drawer').innerHTML=`<div class="adm"><span class="av l" style="background:rgba(255,255,255,.92)">${safe((D.admin||'A')[0]).toUpperCase()}</span><div><div style="font-weight:600;font-size:19px">${safe(D.admin)}</div><div style="opacity:.9;font-size:14px">League Administrator${me?' · playing as '+safe(me.name):''}</div></div></div>${groups.map(g=>`<div class="dg">${g[0]}</div>`+g[1].map(d=>`<button class="dl ${S.page==d[0]?'on':''}" data-a="go" data-p="${d[0]}">${ic(d[2])}${d[1]}</button>`).join('')).join('')}`}
 function dotN(){$('notifDot').classList.toggle('on',D.notifications.some(n=>!n.read));const me=P(D.me);$('coinN').textContent=me?coins(me.id):0;const c=me?claimable(me.id):0;$('misN').textContent=c;$('misN').classList.toggle('on',c>0);$('meBtn').innerHTML=me?av(me):''}
-function render(){memo.clear();document.documentElement.dataset.app=D.theme;document.body.dataset.sport=S.sport;
+function render(){memo.clear();document.documentElement.dataset.app=D.theme;document.body.dataset.sport=S.sport;const official=$('officialNav');if(official){official.dataset.p=S.sport==='football'?'referee':'umpire';$('officialNavLabel').textContent=S.sport==='football'?'Referee':'Umpire';}
  $('main').innerHTML=(PG[S.page]||PG.home)();
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p==S.page));
  document.querySelectorAll('#sportTabs button').forEach(b=>{const on=b.dataset.s==S.sport;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
@@ -694,8 +834,44 @@ function openP(id){const p=P(id);if(!p)return;const t=tot(id),x=xpTot(id),tr=tie
 /* ================= ACTIONS ================= */
 const A={
  go:t=>go(t.dataset.p),
+
+ rfStart:()=>{const a=$('rfTeamA').value.trim()||'Home',b=$('rfTeamB').value.trim()||'Away',pa=rNames($('rfPlayersA').value),pb=rNames($('rfPlayersB').value);if(!pa.length||!pb.length){toast('Enter at least one player for each team');return}R={setup:{teamA:a,teamB:b,playersA:pa.join(', '),playersB:pb.join(', '),halfMinutes:+$('rfHalf').value,kickoff:$('rfKick').value},half:1,scoreA:0,scoreB:0,yellowA:0,yellowB:0,redA:0,redB:0,events:[],elapsed:0,startedAt:Date.now(),running:true,ended:false,stoppage:0};rSave();S.sport='football';render();toast('Match started')},
+ rfResume:()=>{S.sport='football';render()},
+ rfNew:async()=>{if(await ask('Start a new referee match?','The saved referee match will be replaced.','Start new')){R=null;localStorage.removeItem(RK);render()}},
+ rfEvent:t=>{if(R&&!R.ended)rEventModal(t.dataset.k)},
+ rfQuickGoal:t=>{if(!R||R.ended)return;const team=t.dataset.team;if(team!=='A'&&team!=='B')return;rPush('goal','Goal',rTeam(team)+' scored','⚽',team,null)},
+ rfEventConfirm:t=>{const k=t.dataset.k,team=$('rfEventTeam').value,player=$('rfEventPlayer').value,note=$('rfEventNote').value.trim();const names={goal:'Goal',yellow:'Yellow card',red:'Red card',foul:'Foul',offside:'Offside',corner:'Corner',freekick:'Free kick',penalty:'Penalty awarded',sub:'Substitution'},icons={goal:'⚽',yellow:'🟨',red:'🟥',foul:'🚩',offside:'↗',corner:'⚑',freekick:'〰',penalty:'🎯',sub:'🔄'};let detail=[player,note].filter(Boolean).join(' · ');if(k==='sub')detail=`${$('rfSubOut').value} → ${$('rfSubIn').value.trim()}${note?' · '+note:''}`;close();rPush(k,names[k],detail,icons[k],team,player)},
+ rfClockToggle:()=>{if(R.running){R.elapsed=rClock();R.running=false}else{R.startedAt=Date.now();R.running=true}rSave();render()},
+ rfAddTime:()=>modal(`<h2 style="font-size:25px">Add stoppage time</h2><label class="f" for="rfAddMin">Additional minutes</label><input class="in" type="number" id="rfAddMin" min="1" max="30" value="1"><button class="btn w" style="margin-top:12px" data-a="rfAddTimeConfirm">ADD TIME</button>`),
+ rfAddTimeConfirm:()=>{const n=Math.max(1,Math.min(30,parseInt($('rfAddMin').value,10)||1));close();R.stoppage+=n;rSave();render();toast(n+' minutes added to match time')},
+ rfHalfTime:async()=>{if(await ask('End the first half?','The match clock will pause at half-time.','Half-time')){R.elapsed=rClock();R.running=false;rSave();render()}},
+ rfSecondHalf:()=>{if(R.half!==1)return;R.half=2;R.elapsed=R.setup.halfMinutes*60000;R.startedAt=Date.now();R.running=true;rSave();render();toast('Second half started')},
+ rfUndo:()=>{if(!R?.events.length)return;const e=R.events.pop();R=JSON.parse(JSON.stringify(e.before));rSave();render();toast('Last event undone')},
+ rfEdit:()=>{if(!R?.events.length)return;const e=R.events[R.events.length-1];modal(`<h2 style="font-size:25px">Edit last event</h2><p class="mu small">Change the event description. To correct the score or card count, use Undo and record it again.</p><label class="f" for="rfEditTitle">Event description</label><input class="in" id="rfEditTitle" value="${safe(e.title)}"><label class="f" for="rfEditDetail">Player / note</label><input class="in" id="rfEditDetail" value="${safe(e.detail||'')}"><button class="btn w" style="margin-top:12px" data-a="rfEditConfirm">SAVE CORRECTION</button>`)},
+ rfEditConfirm:()=>{const e=R.events[R.events.length-1];if(e){e.title=$('rfEditTitle').value.trim()||e.title;e.detail=$('rfEditDetail').value.trim();rSave()}close();render();toast('Event details updated')},
+ rfEnd:async()=>{if(await ask('End the football match?','The clock will stop and the result will be saved in this browser.','End match')){R.elapsed=rClock();R.running=false;R.ended=true;R.half=3;rSave();render();toast('Match finished')}},
+ rfSetup:()=>{R=null;localStorage.removeItem(RK);render()},
+ umToss:()=>{const a=$('umTeamA').value.trim()||'Team A',b=$('umTeamB').value.trim()||'Team B',winner=Math.random()<0.5?'A':'B',winnerName=winner==='A'?a:b;modal(`<h2 style="font-size:26px">🪙 Toss result</h2><p style="font-size:20px;font-weight:700">${safe(winnerName)} won the toss!</p><p class="mu">What does ${safe(winnerName)} choose?</p><div class="g2"><button class="btn w" data-a="umTossChoice" data-choice="bat" data-winner="${winner}" data-winnername="${safe(winnerName)}">🏏 BAT FIRST</button><button class="btn g w" data-a="umTossChoice" data-choice="field" data-winner="${winner}" data-winnername="${safe(winnerName)}">🥎 FIELD FIRST</button></div>`)},
+ umTossChoice:t=>{const winner=t.dataset.winner,choice=t.dataset.choice;UToss={winner,winnerName:t.dataset.winnername,choice,batting:choice==='bat'?winner:(winner==='A'?'B':'A')};close();render();toast(`${UToss.winnerName} chose to ${choice} first`)},
+ umStart:()=>{const a=$('umTeamA').value.trim()||'Team A',b=$('umTeamB').value.trim()||'Team B',pa=uNames($('umPlayersA').value),pb=uNames($('umPlayersB').value);if(pa.length<2||pb.length<2){toast('Enter at least two players for each team');return}if(!UToss){toast('Conduct the toss before starting the match');return}const batting=UToss.batting,battingPlayers=batting==='A'?pa:pb,bowlingPlayers=batting==='A'?pb:pa;U={setup:{teamA:a,teamB:b,playersA:pa.join(', '),playersB:pb.join(', '),overs:+$('umOvers').value},innings:1,batting,fielding:batting==='A'?'B':'A',total:0,wickets:0,legal:0,extras:0,batters:[{name:battingPlayers[0],runs:0,balls:0},{name:battingPlayers[1],runs:0,balls:0}],striker:0,bowler:bowlingPlayers[0],bowlerRuns:0,bowlerWickets:0,events:[],overEvents:[],target:null,ended:false,needBowler:false};uSave();UToss=null;render();toast('Match started')},
+ umResume:()=>{render()},
+ umNew:async()=>{if(await ask('Start a new umpire match?','The saved umpire match will be replaced.','Start new')){U=null;localStorage.removeItem(UK);render()}},
+ umRun:t=>uRecord({kind:'run',runs:+t.dataset.n,total:+t.dataset.n,batRuns:+t.dataset.n,bowlerRuns:+t.dataset.n,legal:true,label:t.dataset.n,description:+t.dataset.n===0?'Dot ball':`${t.dataset.n} run${+t.dataset.n>1?'s':''}`}),
+ umExtra:t=>{const k=t.dataset.k,title={wide:'Wide',noball:'No-ball',bye:'Byes',legbye:'Leg-byes'}[k];modal(`<h2 style="font-size:26px">${title}</h2><label class="f" for="umExtraN">${k==='wide'?'Total wides (including penalty)':k==='noball'?'Total no-ball runs (including penalty)':'Runs completed'}</label><input class="in" id="umExtraN" type="number" min="1" max="10" value="1"><p class="mu small">${k==='wide'||k==='noball'?'This delivery does not count as a legal ball.':'This delivery counts as a legal ball.'}</p><button class="btn w" style="margin-top:12px" data-a="umExtraConfirm" data-k="${k}">ADD DELIVERY</button>`)},
+ umExtraConfirm:t=>{const k=t.dataset.k,v=Math.max(1,Math.min(10,parseInt($('umExtraN').value,10)||1)),legal=k==='bye'||k==='legbye';close();uRecord({kind:k,total:v,extraRuns:v,batRuns:0,bowlerRuns:legal?0:v,legal,swap:legal&&v%2===1,label:k==='wide'?'WD'+v:k==='noball'?'NB'+v:k.toUpperCase()+v,description:`${{wide:'Wide',noball:'No-ball',bye:'Byes',legbye:'Leg-byes'}[k]} · ${v} run${v>1?'s':''}`})},
+ umWicket:()=>{const names=uRoster(U.batting),available=names.filter(n=>!U.batters.some(b=>b.name===n));modal(`<h2 style="font-size:26px">Record wicket</h2><label class="f" for="umDismiss">Dismissal type</label><select class="in" id="umDismiss">${['Bowled','Caught','LBW','Run out','Stumped','Hit wicket','Retired out'].map(x=>`<option>${x}</option>`).join('')}</select><label class="f" for="umOut">Batsman dismissed</label><select class="in" id="umOut"><option value="${U.striker}">${safe(U.batters[U.striker].name)} · striker</option><option value="${1-U.striker}">${safe(U.batters[1-U.striker].name)} · non-striker</option></select><label class="f" for="umNewBat">Incoming batter</label><select class="in" id="umNewBat">${available.map(n=>`<option>${safe(n)}</option>`).join('')||'<option value="">No batter available</option>'}</select><button class="btn w" style="margin-top:12px" data-a="umWicketConfirm">CONFIRM WICKET</button>`)},
+ umWicketConfirm:()=>{const before=uSnap(),out=+$('umOut').value,d=$('umDismiss').value,incoming=$('umNewBat').value;close();U.batters[out].balls++;U.batters[out].out=true;U.wickets++;if(d!=='Run out')U.bowlerWickets++;U.legal++;const prev=U.legal-1,label='W',ev={kind:'wicket',before,label,description:`${U.batters[out].name} out · ${d}`,legal:true,total:0,extraRuns:0,batRuns:0,bowlerRuns:0,overLabel:`${Math.floor(prev/6)}.${prev%6} → ${uOver()}`,totalAfter:`${U.total}/${U.wickets}`};U.events.push(ev);U.overEvents.push({label,legal:true});if(incoming){U.batters[out]={name:incoming,runs:0,balls:0,out:false};U.striker=out}if(U.overEvents.filter(x=>x.legal).length>=6){U.overEvents=[];U.striker=1-U.striker;U.needBowler=true}if(U.wickets>=uRoster(U.batting).length-1||U.legal>=U.setup.overs*6)U.ended=true;uSave();render();if(U.needBowler&&!U.ended)setTimeout(()=>A.umBowler(),80)},
+ umUndo:()=>{if(!U?.events.length)return;U=JSON.parse(JSON.stringify(U.events.pop().before));uSave();render();toast('Last delivery undone')},
+ umEdit:()=>{if(!U?.events.length)return;const ix=U.events.length-1;modal(`<h2 style="font-size:26px">Edit last delivery</h2><p class="mu">Current: ${safe(U.events[ix].description)}</p><label class="f" for="umEditRun">Correct outcome</label><select class="in" id="umEditRun">${[0,1,2,3,4,6].map(n=>`<option value="${n}">${n} run${n===1?'':'s'}${n===0?' · dot ball':''}</option>`).join('')}</select><p class="mu small">This prototype edits the most recent delivery. Use Undo to remove a delivery and enter it again if it was an extra or wicket.</p><button class="btn w" style="margin-top:12px" data-a="umEditConfirm">APPLY CORRECTION</button>`)},
+ umEditConfirm:()=>{const n=+$('umEditRun').value;const ix=U.events.length-1,before=U.events[ix].before;close();U=JSON.parse(JSON.stringify(before));uRecord({kind:'run',total:n,runs:n,batRuns:n,bowlerRuns:n,legal:true,label:String(n),description:n===0?'Dot ball':`${n} run${n>1?'s':''}`});toast('Delivery corrected')},
+ umStrike:()=>{U.striker=1-U.striker;uSave();render()},
+ umBowler:()=>{const candidates=uRoster(U.fielding).filter(n=>n!==U.bowler);modal(`<h2 style="font-size:26px">${U.needBowler?'Over complete · next bowler':'Change bowler'}</h2><label class="f" for="umBowlerName">Select bowler</label><select class="in" id="umBowlerName">${candidates.map(n=>`<option>${safe(n)}</option>`).join('')}</select><p class="mu small">Choose a different player from the fielding team.</p><button class="btn w" style="margin-top:12px" data-a="umBowlerConfirm" ${candidates.length?'':'disabled'}>CONFIRM BOWLER</button>`)},
+ umBowlerConfirm:()=>{U.bowler=$('umBowlerName').value;U.bowlerRuns=0;U.bowlerWickets=0;U.needBowler=false;close();uSave();render()},
+ umSecond:()=>{if(!U||U.innings!==1)return;U.first={team:uBatTeam(),score:U.total,wickets:U.wickets,overs:uOver()};const batting=U.fielding,fielding=U.batting,batters=uRoster(batting),bowlers=uRoster(fielding);U.innings=2;U.batting=batting;U.fielding=fielding;U.total=0;U.wickets=0;U.legal=0;U.extras=0;U.batters=[{name:batters[0],runs:0,balls:0},{name:batters[1],runs:0,balls:0}];U.striker=0;U.bowler=bowlers[0];U.bowlerRuns=0;U.bowlerWickets=0;U.events=[];U.overEvents=[];U.target=U.first.score+1;U.ended=false;U.needBowler=false;uSave();render();toast('Second innings started')},
+ umSetup:()=>{U=null;localStorage.removeItem(UK);render()},
+ umEnd:async()=>{if(await ask('End this innings?','The innings will be marked complete.','End innings')){U.ended=true;uSave();render();toast('Innings ended')}},
  drawer:()=>{const o=!$('drawer').classList.contains('on');$('drawer').classList.toggle('on',o);$('scrim').classList.toggle('on',o)},
- sport:t=>{S.sport=t.dataset.s;S.mSport=null;render()},
+ sport:t=>{S.sport=t.dataset.s;S.mSport=null;if(S.page==='umpire'||S.page==='referee')S.page=S.sport==='football'?'referee':'umpire';render()},
  period:t=>{S.period=t.dataset.v;render()},addMode:t=>{S.addMode=t.dataset.v;S.mSport=null;render()},hf:t=>{S.hf=t.dataset.v;render()},
  shopCat:t=>{S.shopCat=t.dataset.v;render()},bp:t=>{S.bp=t.dataset.id;render()},
  openP:t=>openP(t.dataset.id),close:()=>close(),
@@ -787,7 +963,7 @@ $('q').addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();pick
 $('sres').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)});
 
 /* ---- live clock + season announcement ---- */
-const tick=setInterval(()=>{const el=$('ltime');if(el&&D.live&&D.live.phase=='live')el.textContent=mmss(liveMs(D.live))},1000);
+const tick=setInterval(()=>{const el=$('ltime');if(el&&D.live&&D.live.phase=='live')el.textContent=mmss(liveMs(D.live));const rf=$('rfClock');if(rf&&R&&R.running)rf.textContent=rClockText()},1000);
 function announce(){const done=seasons().filter(y=>y<curYM()&&!D.seen.includes(y));if(!done.length)return;D.seen.push(...done);const y=done[done.length-1];const c=champ(y);save();if(!c)return;const p=P(c),sd=stand(y);
  notify(`Season ${sNo(y)} champion: ${p.name}!`,'👑');dotN();fx('cele-fireworks');
  modal(`<div class="win anim" style="margin:-4px 0 14px"><span class="t">👑</span><h2>Season ${sNo(y)} champion</h2><p style="font-weight:600;margin:4px 0 0">${ymLab(y)}</p></div><div class="tilt">${card(c,'',false)}</div>
