@@ -219,7 +219,7 @@ const IC={menu:'<path d="M4 7h16M4 12h16M4 17h10"/>',home:'<path d="M3 11l9-7 9 
 const ic=n=>`<svg viewBox="0 0 24 24">${IC[n]}</svg>`;
 
 /* ---------- data ---------- */
-let D;let S={page:'home',sport:'cricket',period:'all',addMode:'quick',mSport:null,hf:'all',h:[null,null],flash:null};
+let D;let S={page:'home',sport:'cricket',period:'all',runsPeriod:'all',wicketsPeriod:'all',addMode:'quick',mSport:null,hf:'all',h:[null,null],flash:null};
 function svgPhoto(a,b,emoji,label){const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><rect y="260" width="400" height="140" fill="#1e9e57"/><rect y="260" width="400" height="10" fill="#27b866"/><circle cx="320" cy="80" r="36" fill="#fff6c8" opacity=".9"/><text x="200" y="250" font-size="150" text-anchor="middle">${emoji}</text><text x="200" y="350" font-size="34" font-family="sans-serif" font-weight="700" fill="#fff" text-anchor="middle">${label}</text></svg>`;return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)}
 function seed(){
  const t=today(),d=o=>addD(t,-o);
@@ -248,7 +248,7 @@ const sum=(l,pid,m)=>l.reduce((a,e)=>a+(e.playerId==pid&&e.metric==m?e.amount:0)
 const tot=(pid,l=D.entries)=>({runs:sum(l,pid,'runs'),wickets:sum(l,pid,'wickets'),goals:sum(l,pid,'goals'),saves:sum(l,pid,'saves')});
 const pts=t=>Math.floor(t.runs/10)+t.wickets*5+t.goals*3+t.saves*2;
 const lvl=p=>Math.floor(p/25)+1;
-const inP=(s,p)=>p=='all'||(p=='today'?s==today():p=='week'?(diff(today(),s)>=0&&diff(today(),s)<=6):s.slice(0,7)==today().slice(0,7)&&s<=today());
+const inP=(s,p)=>p=='all'||(p=='today'?s==today():p=='week'?(diff(today(),s)>=0&&diff(today(),s)<=6):p=='year'?(s.slice(0,4)==today().slice(0,4)&&s<=today()):s.slice(0,7)==today().slice(0,7)&&s<=today());
 const byNew=(a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.t||0)-(a.t||0);
 const pcol=p=>COL[Math.max(0,D.players.indexOf(p))%COL.length];
 const av=(p,c='')=>p?`<span class="av ${c}" style="background:${pcol(p)}">${p.photo?`<img src="${safe(p.photo)}" alt="">`:safe(p.name[0]||'?').toUpperCase()}</span>`:'<span class="av"></span>';
@@ -293,6 +293,7 @@ function heroArt(){if(S.sport=='cricket')return`<svg viewBox="0 0 320 320" aria-
 /* ---------- shared blocks ---------- */
 function board(m,list,lab){const r=D.players.map(p=>({p,v:sum(list,p.id,m)})).sort((a,b)=>b.v-a.v);const mx=Math.max(1,...r.map(x=>x.v));
  return`<div class="card"><div class="sh"><h2 style="font-size:28px">${M[m].e} ${M[m].l}</h2><span class="pill">${lab}</span></div>${r.length?r.map((x,i)=>`<button class="row ${i==0&&x.v?'top':''}" data-a="openP" data-id="${x.p.id}"><span class="rk">#${pad(i+1)}</span>${av(x.p)}<span class="nm">${safe(x.p.name)}<i class="bar"><b style="width:${(x.v/mx*100).toFixed(1)}%"></b></i></span><span class="val">${x.v}</span></button>`).join(''):'<p class="empty">No players yet</p>'}</div>`}
+function homeBoard(m){const key=m+'Period';const period=S[key]||'all';const labels={all:'All-time',today:'Today',week:'This week',month:'This month',year:'This year'};const list=D.entries.filter(e=>e.metric==m&&inP(e.date,period));const r=D.players.map(p=>({p,v:sum(list,p.id,m)})).sort((a,b)=>b.v-a.v);const mx=Math.max(1,...r.map(x=>x.v));const opts=Object.entries(labels).map(([v,l])=>`<option value="${v}" ${period==v?'selected':''}>${l}</option>`).join('');return`<div class="card"><div class="sh" style="align-items:center"><h2 style="font-size:28px">${M[m].e} ${M[m].l}</h2><select class="in" aria-label="${M[m].l} time filter" data-c="homePeriod" data-metric="${m}" style="width:auto;min-height:40px;padding:6px 30px 6px 10px;font-size:14px;font-weight:700">${opts}</select></div>${r.length?r.map((x,i)=>`<button class="row ${i==0&&x.v?'top':''}" data-a="openP" data-id="${x.p.id}"><span class="rk">#${pad(i+1)}</span>${av(x.p)}<span class="nm">${safe(x.p.name)}<i class="bar"><b style="width:${(x.v/mx*100).toFixed(1)}%"></b></i></span><span class="val">${x.v}</span></button>`).join(''):'<p class="empty">No stats in this period</p>'}</div>`}
 const sPill=s=>`<span class="pill ${s=='cricket'?'cr':'fb'}">${s=='cricket'?'🏏 Cricket':'⚽ Football'}</span>`;
 const entryText=e=>{const p=P(e.playerId);return`<b>${safe(p?p.name:'Unknown')}</b> ${M[e.metric].v} <b>${e.amount}</b> ${M[e.metric].l.toLowerCase()}`};
 const sampleNote=()=>D.sample?'<p class="mu small" style="margin:8px 0 0">Showing sample league data — replace or clear it in Settings.</p>':'';
@@ -307,7 +308,7 @@ PG.home=()=>{const all=tot(null);['runs','wickets','goals','saves'].forEach(m=>a
  ${sampleNote()}
  <section class="sec"><div class="sh"><h2>League overview</h2><span class="mb">🏁 ${D.matches.length} matches recorded</span></div>
  <div class="kpis">${['runs','wickets','goals','saves'].map(m=>`<div class="kpi ${M[m].s==S.sport?'act':''}"><div class="e">${M[m].e}</div><div class="n">${all[m].toLocaleString()}</div><div class="l">Total ${M[m].l.toLowerCase()}</div></div>`).join('')}</div></section>
- <section class="sec"><div class="sh"><h2>${S.sport=='cricket'?'Cricket':'Football'} leaders</h2><button class="lnk" data-a="go" data-p="rankings">All rankings →</button></div><div class="g2">${SP[S.sport].map(m=>board(m,D.entries,'All-time')).join('')}</div></section>
+ <section class="sec"><div class="sh"><h2>${S.sport=='cricket'?'Cricket':'Football'} leaders</h2><button class="lnk" data-a="go" data-p="rankings">All rankings →</button></div><div class="g2">${SP[S.sport].map(m=>homeBoard(m)).join('')}</div></section>
  <section class="sec g2"><div><div class="sh"><h2>Next up</h2><button class="lnk" data-a="go" data-p="calendar">Calendar →</button></div>${up?`<div class="nu"><div class="cd">${diff(up.date,today())==0?'TODAY':diff(up.date,today())+'<small style="font-size:22px"> DAY'+(diff(up.date,today())==1?'':'S')+'</small>'}</div><div style="flex:1;min-width:180px"><h3>${safe(up.name)}</h3><div style="margin:6px 0">${sPill(up.sport)}</div><div>📍 ${safe(up.location||'Location TBC')} · ${fmt(up.date)}</div></div></div>`:`<div class="card empty">No upcoming match. <button class="lnk" data-a="go" data-p="calendar">Schedule one</button></div>`}</div>
  <div><div class="sh"><h2>Recent activity</h2><button class="lnk" data-a="go" data-p="history">History →</button></div><div class="card">${rec.length?rec.map(e=>`<div class="act-i">${av(P(e.playerId))}<div style="flex:1">${entryText(e)}<div class="mu small">${rel(e.date)}${e.note?' · '+safe(e.note):''}</div></div><span class="pill ${M[e.metric].s=='cricket'?'cr':'fb'}">${M[e.metric].e} ${M[e.metric].l}</span></div>`).join(''):'<p class="empty">No stats yet — tap + to log the first one.</p>'}</div></div></section>`};
 
@@ -471,6 +472,7 @@ const F={
  admin:f=>{D.admin=String(new FormData(f).get('admin')).trim()||'League Admin';save();render();toast('Name saved')}
 };
 const C={
+ homePeriod:t=>{S[t.dataset.metric+'Period']=t.value;render()},
  mSport:t=>{S.mSport=t.value;$('matrix').innerHTML=matrix()},
  h2h:t=>{S.h[+t.dataset.i]=t.value;render()},
  pPhoto:async t=>{const f=t.files[0];if(!f)return;try{const p=P(t.dataset.id);p.photo=await shrink(f,500,.85);if(save()){render();openP(p.id);toast('Photo updated')}}catch(e){toast('Could not read that photo')}},
