@@ -526,9 +526,9 @@ function rSetup(){
 function rScore(){
  if(!R)return rSetup();
  const events=[...R.events].reverse(),halfLabel=R.half===1?'FIRST HALF':R.half===2?'SECOND HALF':'FULL TIME';
- const eventCounts=['goal','foul','yellow','red','offside','corner','freekick','penalty','sub'].map(k=>({kind:k,count:R.events.filter(e=>e.kind===k).length}));
- const eventNames={goal:'Goals',foul:'Fouls',yellow:'Yellow cards',red:'Red cards',offside:'Offsides',corner:'Corners',freekick:'Free kicks',penalty:'Penalties',sub:'Substitutions'};
- const eventIcons={goal:'⚽',foul:'🚩',yellow:'🟨',red:'🟥',offside:'↗',corner:'⚑',freekick:'〰',penalty:'🎯',sub:'🔄'};
+ const eventCounts=['goal','save','foul','yellow','red','offside','corner','freekick','penalty','sub'].map(k=>({kind:k,count:R.events.filter(e=>e.kind===k).length}));
+ const eventNames={goal:'Goals',save:'Goalkeeper saves',foul:'Fouls',yellow:'Yellow cards',red:'Red cards',offside:'Offsides',corner:'Corners',freekick:'Free kicks',penalty:'Penalties',sub:'Substitutions'};
+ const eventIcons={goal:'⚽',save:'🧤',foul:'🚩',yellow:'🟨',red:'🟥',offside:'↗',corner:'⚑',freekick:'〰',penalty:'🎯',sub:'🔄'};
  return `<div class="ph phr"><div><h1>Referee Mode</h1><p>${safe(rTeam('A'))} vs ${safe(rTeam('B'))}</p></div><span class="pill ${R.ended?'gd':'fb'}">${R.ended?'FULL TIME':'● LIVE'}</span></div>
  <section class="ref-score"><div class="small" style="font-weight:600">${halfLabel}</div>
  <div class="ref-team" style="align-items:center;margin:10px 0"><div><div style="font-weight:600;font-size:14px">${safe(rTeam('A'))}</div><div class="big">${R.scoreA}</div></div><div><div style="font-weight:600;font-size:14px">${safe(rTeam('B'))}</div><div class="big">${R.scoreB}</div></div></div>
@@ -537,10 +537,13 @@ function rScore(){
  <div class="um-actions"><button class="btn ${R.running?'g':''}" data-a="rfClockToggle">${R.running?'⏸ Pause clock':'▶ Resume clock'}</button><button class="btn g" data-a="rfAddTime">＋ Add stoppage time</button>
  <button class="btn g" data-a="rfHalfTime" ${R.half!==1||R.ended?'disabled':''}>⏸ Half-time</button><button class="btn g" data-a="rfSecondHalf" ${R.half!==1||R.ended?'disabled':''}>▶ Start second half</button></div></section>
  ${!R.ended?`<section class="sec card"><h2 style="font-size:24px;margin-bottom:10px">Quick decisions</h2><div class="ref-grid">
- <button class="ref-key" data-a="rfQuickGoal" data-team="A"><b>⚽</b>Goal · ${safe(rTeam('A'))}</button><button class="ref-key" data-a="rfQuickGoal" data-team="B"><b>⚽</b>Goal · ${safe(rTeam('B'))}</button><button class="ref-key" data-a="rfEvent" data-k="yellow"><b>🟨</b>Yellow card</button><button class="ref-key" data-a="rfEvent" data-k="red"><b>🟥</b>Red card</button>
+ <button class="ref-key" data-a="rfQuickGoal" data-team="A"><b>⚽</b>Goal · ${safe(rTeam('A'))}</button><button class="ref-key" data-a="rfQuickGoal" data-team="B"><b>⚽</b>Goal · ${safe(rTeam('B'))}</button><button class="ref-key" data-a="rfQuickSave" data-team="A"><b>🧤</b>Save · ${safe(rTeam('A'))} keeper</button><button class="ref-key" data-a="rfQuickSave" data-team="B"><b>🧤</b>Save · ${safe(rTeam('B'))} keeper</button><button class="ref-key" data-a="rfEvent" data-k="yellow"><b>🟨</b>Yellow card</button><button class="ref-key" data-a="rfEvent" data-k="red"><b>🟥</b>Red card</button>
  <button class="ref-key" data-a="rfEvent" data-k="foul"><b>🚩</b>Foul</button><button class="ref-key" data-a="rfEvent" data-k="offside"><b>↗</b>Offside</button><button class="ref-key" data-a="rfEvent" data-k="corner"><b>⚑</b>Corner</button>
  <button class="ref-key" data-a="rfEvent" data-k="freekick"><b>〰</b>Free kick</button><button class="ref-key" data-a="rfEvent" data-k="penalty"><b>🎯</b>Penalty awarded</button><button class="ref-key" data-a="rfEvent" data-k="sub"><b>🔄</b>Substitution</button></div></section>`:''}
  <section class="sec card"><div class="sh"><h2 style="font-size:24px">Match event summary</h2><span class="pill">${R.events.length} events</span></div><div class="ref-grid">${eventCounts.map(x=>`<div class="ref-key" style="cursor:default"><b>${eventIcons[x.kind]}</b>${eventNames[x.kind]}<strong style="font-size:22px">${x.count}</strong></div>`).join('')}</div></section>
+ <section class="sec card"><div class="sh"><h2 style="font-size:24px">⚽ Goal scorers & 🧤 saves</h2><span class="pill">Player stats</span></div>
+ <div class="g2"><div><h3 style="font-size:20px;margin-bottom:8px">⚽ Goal scorers</h3>${['A','B'].map(k=>{const rows=R.events.filter(e=>e.kind==='goal'&&e.team===k);return `<div class="small mu" style="font-weight:700;margin:8px 0">${safe(rTeam(k))}</div>${rows.length?rows.map(e=>`<div class="ref-event"><i>⚽</i><div style="flex:1"><b>${safe(e.player||'Scorer not selected')}</b><div class="mu small">${e.minute}'${e.detail&&e.detail.includes('Assist:')?' · '+safe(e.detail.split('Assist:')[1].trim()):''}</div></div></div>`).join(''):'<p class="mu small">No goals recorded.</p>'}`}).join('')}</div>
+ <div><h3 style="font-size:20px;margin-bottom:8px">🧤 Goalkeeper saves</h3>${['A','B'].map(k=>{const rows=R.events.filter(e=>e.kind==='save'&&e.team===k);const tally={};rows.forEach(e=>{const n=e.player||'Keeper not selected';tally[n]=(tally[n]||0)+1});return `<div class="small mu" style="font-weight:700;margin:8px 0">${safe(rTeam(k))}</div>${Object.keys(tally).length?Object.entries(tally).map(([n,v])=>`<div class="ref-event"><i>🧤</i><div style="flex:1"><b>${safe(n)}</b><div class="mu small">${v} save${v===1?'':'s'}</div></div><strong>${v}</strong></div>`).join(''):'<p class="mu small">No saves recorded.</p>'}`}).join('')}</div></div></section>
  <section class="sec card"><div class="sh"><h2 style="font-size:24px">Complete match event log</h2><span class="pill">${R.events.length} recorded</span></div>
  ${events.map(e=>`<div class="ref-event"><i>${e.icon}</i><div style="flex:1"><b>${safe(e.title)}</b><div class="mu small">${safe(e.detail||'')} · ${e.minute}'</div></div></div>`).join('')||'<p class="empty">No events yet. Start the clock and record the first decision.</p>'}</section>
  <section class="sec card"><h2 style="font-size:24px;margin-bottom:10px">Corrections & finish</h2><div class="um-actions">
@@ -552,15 +555,22 @@ function rPush(kind,title,detail,icon,team=null,player=null){
  if(kind==='goal'){if(team==='A')R.scoreA++;else R.scoreB++}
  if(kind==='yellow'){if(team==='A')R.yellowA++;else R.yellowB++}
  if(kind==='red'){if(team==='A')R.redA++;else R.redB++}
+ if(kind==='save'){if(team==='A')R.savesA=(R.savesA||0)+1;else R.savesB=(R.savesB||0)+1}
  R.events.push(ev);rSave();render();toast(title+' recorded');
 }
-function rEventModal(kind){
- const names={goal:'Goal',yellow:'Yellow card',red:'Red card',foul:'Foul',offside:'Offside',corner:'Corner',freekick:'Free kick',penalty:'Penalty awarded',sub:'Substitution'};
- const icons={goal:'⚽',yellow:'🟨',red:'🟥',foul:'🚩',offside:'↗',corner:'⚑',freekick:'〰',penalty:'🎯',sub:'🔄'};
- modal(`<h2 style="font-size:26px">${names[kind]}</h2><label class="f" for="rfEventTeam">Team</label><select class="in" id="rfEventTeam">${['A','B'].map(k=>`<option value="${k}">${safe(rTeam(k))}</option>`).join('')}</select>
- <label class="f" for="rfEventPlayer">Player (optional)</label><select class="in" id="rfEventPlayer"><option value="">Select player</option>${['A','B'].flatMap(k=>rRoster(k).map(n=>`<option value="${safe(n)}">${safe(n)} · ${safe(rTeam(k))}</option>`)).join('')}</select>
- ${kind==='sub'?`<label class="f" for="rfSubOut">Player coming off</label><select class="in" id="rfSubOut">${['A','B'].flatMap(k=>rRoster(k).map(n=>`<option>${safe(n)}</option>`)).join('')}</select><label class="f" for="rfSubIn">Player coming on</label><input class="in" id="rfSubIn" placeholder="Substitute name">`:''}
- <label class="f" for="rfEventNote">Note (optional)</label><input class="in" id="rfEventNote" maxlength="80" placeholder="Short match note">
+function rEventModal(kind,preTeam=null){
+ const names={goal:'Goal',save:'Goalkeeper save',yellow:'Yellow card',red:'Red card',foul:'Foul',offside:'Offside',corner:'Corner',freekick:'Free kick',penalty:'Penalty awarded',sub:'Substitution'};
+ const icons={goal:'⚽',save:'🧤',yellow:'🟨',red:'🟥',foul:'🚩',offside:'↗',corner:'⚑',freekick:'〰',penalty:'🎯',sub:'🔄'};
+ const teamLabel=kind==='save'?'Goalkeeper team':kind==='goal'?'Scoring team':'Team';
+ const playerLabel=kind==='goal'?'Goal scorer':kind==='save'?'Goalkeeper':'Player (optional)';
+ const help=kind==='goal'?'Choose the player who scored. You can also record an assist.':kind==='save'?'Choose the goalkeeper who stopped the shot. Saves are counted per player.':'';
+ modal(`<h2 style="font-size:26px">${names[kind]}</h2><label class="f" for="rfEventTeam">${teamLabel}</label><select class="in" id="rfEventTeam" data-c="rfTeamChange">${['A','B'].map(k=>`<option value="${k}" ${preTeam===k?'selected':''}>${safe(rTeam(k))}</option>`).join('')}</select>
+ ${kind==='goal'||kind==='save'?`<label class="f" for="rfEventPlayer">${playerLabel} *</label><select class="in" id="rfEventPlayer"><option value="">${kind==='goal'?'Select goal scorer':'Select goalkeeper'}</option>${rNames(rRoster(preTeam||'A')).map(n=>`<option value="${safe(n)}">${safe(n)}</option>`).join('')}</select>`:''}
+ ${kind==='goal'?`<label class="f" for="rfEventAssist">Assist (optional)</label><select class="in" id="rfEventAssist"><option value="">No assist / not recorded</option>${['A','B'].flatMap(k=>rNames(rRoster(k)).map(n=>`<option value="${safe(n)}">${safe(n)} · ${safe(rTeam(k))}</option>`)).join('')}</select>`:''}
+ ${kind==='save'?`<label class="f" for="rfEventShooter">Shooter (optional)</label><input class="in" id="rfEventShooter" maxlength="40" placeholder="Name of player who took the shot">`:''}
+ ${kind==='sub'?`<label class="f" for="rfSubOut">Player coming off</label><select class="in" id="rfSubOut">${['A','B'].flatMap(k=>rNames(rRoster(k)).map(n=>`<option>${safe(n)}</option>`)).join('')}</select><label class="f" for="rfSubIn">Player coming on</label><input class="in" id="rfSubIn" placeholder="Substitute name">`:''}
+ ${kind!=='goal'&&kind!=='save'?`<label class="f" for="rfEventPlayer">Player (optional)</label><select class="in" id="rfEventPlayer"><option value="">Select player</option>${['A','B'].flatMap(k=>rNames(rRoster(k)).map(n=>`<option value="${safe(n)}">${safe(n)} · ${safe(rTeam(k))}</option>`)).join('')}</select>`:''}
+ <label class="f" for="rfEventNote">Note (optional)</label><input class="in" id="rfEventNote" maxlength="80" placeholder="Short match note"><p class="mu small">${help}</p>
  <button class="btn w" style="margin-top:14px" data-a="rfEventConfirm" data-k="${kind}">CONFIRM ${names[kind].toUpperCase()}</button>`);
 }
 
@@ -835,12 +845,14 @@ function openP(id){const p=P(id);if(!p)return;const t=tot(id),x=xpTot(id),tr=tie
 const A={
  go:t=>go(t.dataset.p),
 
- rfStart:()=>{const a=$('rfTeamA').value.trim()||'Home',b=$('rfTeamB').value.trim()||'Away',pa=rNames($('rfPlayersA').value),pb=rNames($('rfPlayersB').value);if(!pa.length||!pb.length){toast('Enter at least one player for each team');return}R={setup:{teamA:a,teamB:b,playersA:pa.join(', '),playersB:pb.join(', '),halfMinutes:+$('rfHalf').value,kickoff:$('rfKick').value},half:1,scoreA:0,scoreB:0,yellowA:0,yellowB:0,redA:0,redB:0,events:[],elapsed:0,startedAt:Date.now(),running:true,ended:false,stoppage:0};rSave();S.sport='football';render();toast('Match started')},
+ rfStart:()=>{const a=$('rfTeamA').value.trim()||'Home',b=$('rfTeamB').value.trim()||'Away',pa=rNames($('rfPlayersA').value),pb=rNames($('rfPlayersB').value);if(!pa.length||!pb.length){toast('Enter at least one player for each team');return}R={setup:{teamA:a,teamB:b,playersA:pa.join(', '),playersB:pb.join(', '),halfMinutes:+$('rfHalf').value,kickoff:$('rfKick').value},half:1,scoreA:0,scoreB:0,yellowA:0,yellowB:0,redA:0,redB:0,savesA:0,savesB:0,events:[],elapsed:0,startedAt:Date.now(),running:true,ended:false,stoppage:0};rSave();S.sport='football';render();toast('Match started')},
  rfResume:()=>{S.sport='football';render()},
  rfNew:async()=>{if(await ask('Start a new referee match?','The saved referee match will be replaced.','Start new')){R=null;localStorage.removeItem(RK);render()}},
  rfEvent:t=>{if(R&&!R.ended)rEventModal(t.dataset.k)},
- rfQuickGoal:t=>{if(!R||R.ended)return;const team=t.dataset.team;if(team!=='A'&&team!=='B')return;rPush('goal','Goal',rTeam(team)+' scored','⚽',team,null)},
- rfEventConfirm:t=>{const k=t.dataset.k,team=$('rfEventTeam').value,player=$('rfEventPlayer').value,note=$('rfEventNote').value.trim();const names={goal:'Goal',yellow:'Yellow card',red:'Red card',foul:'Foul',offside:'Offside',corner:'Corner',freekick:'Free kick',penalty:'Penalty awarded',sub:'Substitution'},icons={goal:'⚽',yellow:'🟨',red:'🟥',foul:'🚩',offside:'↗',corner:'⚑',freekick:'〰',penalty:'🎯',sub:'🔄'};let detail=[player,note].filter(Boolean).join(' · ');if(k==='sub')detail=`${$('rfSubOut').value} → ${$('rfSubIn').value.trim()}${note?' · '+note:''}`;close();rPush(k,names[k],detail,icons[k],team,player)},
+ rfQuickGoal:t=>{if(!R||R.ended)return;const team=t.dataset.team;if(team==='A'||team==='B')rEventModal('goal',team)},
+ rfQuickSave:t=>{if(!R||R.ended)return;const team=t.dataset.team;if(team==='A'||team==='B')rEventModal('save',team)},
+ rfTeamChange:t=>{const k=t.value,sel=$('rfEventPlayer');if(!sel)return;const kind=$('sheet').querySelector('[data-a=rfEventConfirm]')?.dataset.k;sel.innerHTML='<option value="">'+(kind==='goal'?'Select goal scorer':kind==='save'?'Select goalkeeper':'Select player')+'</option>'+rNames(rRoster(k)).map(n=>`<option value="${safe(n)}">${safe(n)}</option>`).join('')},
+ rfEventConfirm:t=>{const k=t.dataset.k,team=$('rfEventTeam').value,player=$('rfEventPlayer').value,note=$('rfEventNote').value.trim();const names={goal:'Goal',save:'Goalkeeper save',yellow:'Yellow card',red:'Red card',foul:'Foul',offside:'Offside',corner:'Corner',freekick:'Free kick',penalty:'Penalty awarded',sub:'Substitution'},icons={goal:'⚽',save:'🧤',yellow:'🟨',red:'🟥',foul:'🚩',offside:'↗',corner:'⚑',freekick:'〰',penalty:'🎯',sub:'🔄'};if((k==='goal'||k==='save')&&!player){toast(k==='goal'?'Choose the goal scorer':'Choose the goalkeeper');return}let detail='';if(k==='goal'){const assist=$('rfEventAssist')?.value||'';detail=`Goal scorer: ${player}${assist?' · Assist: '+assist:''}${note?' · '+note:''}`}else if(k==='save'){const shooter=$('rfEventShooter')?.value.trim()||'';detail=`Goalkeeper: ${player}${shooter?' · Shot by: '+shooter:''}${note?' · '+note:''}`}else{detail=[player,note].filter(Boolean).join(' · ');if(k==='sub')detail=`${$('rfSubOut').value} → ${$('rfSubIn').value.trim()}${note?' · '+note:''}`}close();rPush(k,names[k],detail,icons[k],team,player)},
  rfClockToggle:()=>{if(R.running){R.elapsed=rClock();R.running=false}else{R.startedAt=Date.now();R.running=true}rSave();render()},
  rfAddTime:()=>modal(`<h2 style="font-size:25px">Add stoppage time</h2><label class="f" for="rfAddMin">Additional minutes</label><input class="in" type="number" id="rfAddMin" min="1" max="30" value="1"><button class="btn w" style="margin-top:12px" data-a="rfAddTimeConfirm">ADD TIME</button>`),
  rfAddTimeConfirm:()=>{const n=Math.max(1,Math.min(30,parseInt($('rfAddMin').value,10)||1));close();R.stoppage+=n;rSave();render();toast(n+' minutes added to match time')},
@@ -940,6 +952,7 @@ const F={
   D.live={sport:d.get('sport'),title:String(d.get('title')).trim()||'Live match',an:String(d.get('an')).trim()||'Team A',bn:String(d.get('bn')).trim()||'Team B',a,b,stats:{},ev:[],startedAt:Date.now(),elapsed:0,running:true,phase:'live',votes:{}};S.sport=D.live.sport;save();render();scrollTo({top:0});toast('🔴 Kick-off!')}
 };
 const C={
+ rfTeamChange:t=>{const k=t.value,sel=$('rfEventPlayer');if(!sel)return;const kind=$('sheet').querySelector('[data-a=rfEventConfirm]')?.dataset.k;sel.innerHTML='<option value="">'+(kind==='goal'?'Select goal scorer':kind==='save'?'Select goalkeeper':'Select player')+'</option>'+rNames(rRoster(k)).map(n=>`<option value="${safe(n)}">${safe(n)}</option>`).join('')},
  mSport:t=>{S.mSport=t.value;$('matrix').innerHTML=matrix()},
  pPhoto:async t=>{const f=t.files[0];if(!f)return;try{const p=P(t.dataset.id);p.photo=await shrink(f,500,.85);if(save()){render();openP(p.id);toast('Photo updated')}}catch(e){toast('Could not read that photo')}},
  gal:async t=>{let n=0;for(const f of[...t.files]){try{D.gallery.push({id:uid(),title:f.name.replace(/\.[^.]+$/,''),src:await shrink(f,900,.78),date:today(),matchId:''});n++}catch(e){}}if(save()){render();toast(n+' photo'+(n==1?'':'s')+' added')}},
