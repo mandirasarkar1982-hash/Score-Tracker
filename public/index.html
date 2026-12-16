@@ -325,9 +325,9 @@ html[data-app=light] .comm b{color:var(--cr)}
 <script>
 {
 const K='sportsHubUltimate_v3',K2='sportsHubNeighbourhood_v2';
-const M={runs:{l:'Runs',e:'🏏',s:'cricket',v:'smashed'},wickets:{l:'Wickets',e:'🎯',s:'cricket',v:'took'},goals:{l:'Goals',e:'⚽',s:'football',v:'scored'},saves:{l:'Saves',e:'🧤',s:'football',v:'made'}};
+const M={runs:{l:'Runs',e:'🏏',s:'cricket',v:'smashed'},wickets:{l:'Wickets',e:'🎯',s:'cricket',v:'took'},goals:{l:'Goals',e:'⚽',s:'football',v:'scored'},saves:{l:'Saves',e:'🧤',s:'football',v:'made'},assists:{l:'Assists',e:'🅰️',s:'football',v:'provided'}};
 const MS=['runs','wickets','goals','saves'];
-const SP={cricket:['runs','wickets'],football:['goals','saves']};
+const SP={cricket:['runs','wickets'],football:['goals','saves','assists']};
 const COL=['#ff8a5c','#5ee0a0','#7fb0ff','#ffd35c','#ff8fc8','#6fe3ee','#c3a6ff','#ffb36b'];
 const TIERS=[['Rookie',0,'#9aa7c7'],['Amateur',100,'#3ddc84'],['Professional',250,'#4d95ff'],['Elite',500,'#b98bff'],['Champion',900,'#ff8a3d'],['Legend',1400,'#ffcc33']];
 const $=id=>document.getElementById(id);
@@ -388,7 +388,7 @@ D=load();
 /* ================= CORE STATS ================= */
 const P=id=>D.players.find(p=>p.id==id);
 const sum=(l,pid,m)=>l.reduce((a,e)=>a+(e.playerId==pid&&e.metric==m?e.amount:0),0);
-const tot=(pid,l=D.entries)=>({runs:sum(l,pid,'runs'),wickets:sum(l,pid,'wickets'),goals:sum(l,pid,'goals'),saves:sum(l,pid,'saves')});
+const tot=(pid,l=D.entries)=>({runs:sum(l,pid,'runs'),wickets:sum(l,pid,'wickets'),goals:sum(l,pid,'goals'),saves:sum(l,pid,'saves'),assists:sum(l,pid,'assists')});
 const pts=t=>Math.floor(t.runs/10)+t.wickets*5+t.goals*3+t.saves*2;
 const inP=(s,p)=>p=='all'||(p=='today'?s==today():p=='week'?(diff(today(),s)>=0&&diff(today(),s)<=6):s.slice(0,7)==today().slice(0,7)&&s<=today());
 const byNew=(a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.t||0)-(a.t||0);
@@ -396,7 +396,7 @@ const byOld=(a,b)=>a.date<b.date?-1:a.date>b.date?1:0;
 const pcol=p=>COL[Math.max(0,D.players.indexOf(p))%COL.length];
 const eq=(pid,slot,def)=>(D.equip[pid]&&D.equip[pid][slot])||def;
 const av=(p,c='',fr=true)=>{if(!p)return'<span class="av"></span>';const f=fr?eq(p.id,'frame',''):'';const inner=`<span class="av ${c} ${f?'fr-'+f.slice(6):''}" style="background:${pcol(p)}">${p.photo?`<img src="${safe(p.photo)}" alt="">`:safe(p.name[0]||'?').toUpperCase()}</span>`;return f=='frame-crown'?`<span class="crownw">${inner}</span>`:inner};
-function entryXP(e){const a=e.amount;if(e.metric=='runs')return a>=100?[60,'Century!']:a>=50?[25,'Half-century']:a>=30?[10,'30+ runs']:[0,''];if(e.metric=='wickets')return a>=3?[35,'3-wicket haul']:a>=2?[20,'2 wickets']:[0,''];if(e.metric=='goals')return[15*a,a+' goal'+(a>1?'s':'')];return a>=3?[20,a+' saves']:[0,'']}
+function entryXP(e){const a=e.amount;if(e.metric=='runs')return a>=100?[60,'Century!']:a>=50?[25,'Half-century']:a>=30?[10,'30+ runs']:[0,''];if(e.metric=='wickets')return a>=3?[35,'3-wicket haul']:a>=2?[20,'2 wickets']:[0,''];if(e.metric=='goals')return[15*a,a+' goal'+(a>1?'s':'')];if(e.metric=='assists')return[0,''];return a>=3?[20,a+' saves']:[0,'']}
 const xpItems=pid=>mm('xi'+pid,()=>{const out=[];D.matches.forEach(m=>{if(m.players.includes(pid))out.push({date:m.date,xp:20,label:'Played '+m.title,mid:m.id});if(m.mom==pid)out.push({date:m.date,xp:50,label:'⭐ Man of the Match',mid:m.id})});
  D.entries.forEach(e=>{if(e.playerId!=pid)return;const[x,l]=entryXP(e);if(x)out.push({date:e.date,xp:x,label:l,mid:e.matchId})});return out.sort(byNew)});
 const xpTot=pid=>mm('xt'+pid,()=>xpItems(pid).reduce((a,x)=>a+x.xp,0)+D.claims.reduce((a,c)=>a+(c.pid==pid?c.xp:0),0));
@@ -525,7 +525,7 @@ function rSetup(){
  <div><label class="f" for="rfKick">Kick-off team</label><select class="in" id="rfKick"><option value="A">${safe(d.teamA)}</option><option value="B">${safe(d.teamB)}</option></select></div></div>
  <button class="btn w" style="margin-top:16px" data-a="rfStart">⚽ START MATCH</button>
  ${R?`<button class="btn g w" style="margin-top:8px" data-a="rfResume">↗ Resume saved match (${R.scoreA}–${R.scoreB}, ${rClockText()})</button><button class="btn g w" style="margin-top:8px" data-a="rfNew">Start a new match</button>`:''}
- <p class="mu small" style="margin-top:12px">Referee events are auto-saved separately in this browser. This prototype does not yet update league statistics.</p></section>`;
+ <p class="mu small" style="margin-top:12px">Referee events are auto-saved separately in this browser. Use Add Stats to record assists in the football leaderboard.</p></section>`;
 }
 function rScore(){
  if(!R)return rSetup();
@@ -647,7 +647,7 @@ function rivalCard(a,b,i){const A=P(a),B=P(b);if(!A||!B)return'';const[wa,wb,dr]
  <div class="vs"><button class="row" style="flex-direction:column;gap:6px" data-a="openP" data-id="${a}">${av(A,'l')}<b>${safe(A.name)}</b>${tchip(a)}<span class="form">${formOf(a).map(f=>`<i class="${f}">${f}</i>`).join('')}</span></button>
  <div><div class="vx">VS</div><div class="disp" style="font-size:40px">${wa} – ${wb}</div><div class="small mu">${dr} draw${dr==1?'':'s'}</div></div>
  <button class="row" style="flex-direction:column;gap:6px" data-a="openP" data-id="${b}">${av(B,'l')}<b>${safe(B.name)}</b>${tchip(b)}<span class="form">${formOf(b).map(f=>`<i class="${f}">${f}</i>`).join('')}</span></button></div>
- <div style="margin-top:10px">${MS.map(m=>{const mx=Math.max(1,ta[m],tb[m]);return`<div class="h2"><span class="v">${ta[m]}</span><span class="bl l"><b style="width:${ta[m]/mx*100}%"></b></span><span class="lb">${M[m].e} ${M[m].l}</span><span class="bl r"><b style="width:${tb[m]/mx*100}%"></b></span><span class="v">${tb[m]}</span></div>`}).join('')}</div>
+ <div style="margin-top:10px">${(S.sport==='football'?['goals','saves','assists']:MS.slice(0,2)).map(m=>{const mx=Math.max(1,ta[m]||0,tb[m]||0);return`<div class="h2"><span class="v">${ta[m]}</span><span class="bl l"><b style="width:${ta[m]/mx*100}%"></b></span><span class="lb">${M[m].e} ${M[m].l}</span><span class="bl r"><b style="width:${tb[m]/mx*100}%"></b></span><span class="v">${tb[m]}</span></div>`}).join('')}</div>
  <p class="small" style="text-align:center;margin:8px 0 0;font-weight:600">${wa==wb?'Dead even — settle it on the pitch!':`${safe((wa>wb?A:B).name)} leads the head-to-head`} · form shows the last 5 games</p></div>`}
 
 PG.shop=()=>{const me=P(D.me);if(!me)return'';const c=coins(me.id);const cats=['all',...new Set(SHOP.map(s=>s.cat))];
@@ -840,7 +840,7 @@ function openP(id){const p=P(id);if(!p)return;const t=tot(id),x=xpTot(id),tr=tie
  <div style="text-align:center;margin-top:6px"><label class="btn g s" for="pph" style="cursor:pointer">📷 Change photo</label><input id="pph" type="file" accept="image/*" data-c="pPhoto" data-id="${id}" hidden></div>
  <div class="card" style="margin-top:14px;background:var(--pn2);box-shadow:none"><div style="display:flex;justify-content:space-between;font-weight:600;font-size:14px;margin-bottom:6px"><span>${tchip(id)}</span><span>${x} XP${tr.nx?' · '+(tr.nx-x)+' to '+tr.nxn:''}</span></div><div class="xpb" style="background:var(--pn)"><b style="width:${tr.pct}%"></b></div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><span class="pill gd">₵ ${coins(id)}</span><span class="pill">🏅 ${nBadges(id)}/9</span><span class="pill">🏆 ${titles(id)} titles</span><span class="pill">🏟️ ${playedMatches(id).length} matches</span></div></div>
- <div class="sg" style="margin-top:12px">${MS.map(m=>`<div><b>${t[m]}</b><small>${M[m].e} ${M[m].l}</small></div>`).join('')}</div>
+ <div class="sg" style="margin-top:12px">${(S.sport==='football'?['goals','saves','assists']:MS).map(m=>`<div><b>${t[m]||0}</b><small>${M[m].e} ${M[m].l}</small></div>`).join('')}</div>
  <label class="f">Badges</label><div class="medrow">${badges(id).map(b=>`<div style="width:52px" title="${b.b.n}">${medal(b.b,b.on)}</div>`).join('')}</div>
  ${its.length?`<label class="f">Recent XP</label>${its.map(i=>`<div class="ln"><span>${safe(i.label)} <span class="mu small">· ${fmt(i.date)}</span></span><b style="color:var(--fb)">+${i.xp}</b></div>`).join('')}`:''}
  ${riv.length?`<label class="f">Rivalries</label>${riv.map(q=>{const o=q[0]==id?q[1]:q[0];const h=h2h(id,o);return`<div class="ln"><span>⚔️ vs ${safe(P(o)?.name||'?')}</span><b>${h[0]} – ${h[1]}</b></div>`}).join('')}`:''}
