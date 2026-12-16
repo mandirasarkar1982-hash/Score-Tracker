@@ -446,17 +446,18 @@ const coins=pid=>mm('co'+pid,()=>D.claims.reduce((a,c)=>a+(c.pid==pid?c.coins:0)
 
 /* ---- ratings ---- */
 const cl=v=>Math.round(Math.max(40,Math.min(99,v)));
-const rate=pid=>mm('rt'+pid,()=>{const t=tot(pid);const inns=D.entries.filter(e=>e.playerId==pid&&e.metric=='runs').length;const mp=playedMatches(pid).length;const rec=pts(tot(pid,D.entries.filter(e=>diff(today(),e.date)<=14)));
- const r={BAT:cl(38+t.runs/Math.max(1,inns)*.55+t.runs/30),BWL:cl(40+t.wickets*1.8+bestOf(pid,'wickets')*3),ATT:cl(42+t.goals*2.6),GK:cl(42+t.saves*1.9),FRM:cl(42+rec*.7),EXP:cl(40+mp*2.4)};
- const s=[r.BAT,r.BWL,r.ATT,r.GK].sort((a,b)=>b-a);const ovr=Math.round(s[0]*.34+s[1]*.24+s[2]*.1+s[3]*.06+r.FRM*.12+r.EXP*.14);
- const top=Object.entries({BAT:r.BAT,BWL:r.BWL,ATT:r.ATT,GK:r.GK}).sort((a,b)=>b[1]-a[1]);
- const pos=top[0][0]=='BAT'||top[0][0]=='BWL'?(Math.abs(r.BAT-r.BWL)<=6?'ALL-ROUNDER':top[0][0]=='BAT'?'BATTER':'BOWLER'):(top[0][0]=='ATT'?'STRIKER':'KEEPER');
- const rar=ovr>=88?'legendary':ovr>=80?'elite':ovr>=70?'gold':ovr>=60?'silver':'bronze';return{...r,ovr,pos,rar}});
+const rate=pid=>mm('rt'+pid,()=>{const t=tot(pid);const inns=D.entries.filter(e=>e.playerId==pid&&e.metric=='runs').length;const mp=playedMatches(pid).length;
+ const r={BAT:cl(45+t.runs/Math.max(1,inns)*.6+t.runs/30),BWL:cl(45+t.wickets*2.2+bestOf(pid,'wickets')*2),ATT:cl(45+t.goals*3),GK:cl(45+t.saves*2.2),EXP:cl(40+mp*2.4)};
+ const cricket=Math.round(r.BAT*.4+r.BWL*.4+r.EXP*.2),football=Math.round(r.ATT*.4+r.GK*.4+r.EXP*.2);
+ const topC=Math.max(r.BAT,r.BWL),posC=Math.abs(r.BAT-r.BWL)<=6?'ALL-ROUNDER':r.BAT>r.BWL?'BATTER':'BOWLER';
+ const posF=Math.abs(r.ATT-r.GK)<=6?'UTILITY':r.ATT>r.GK?'STRIKER':'GOALKEEPER';
+ const rarity=o=>o>=88?'legendary':o>=80?'elite':o>=70?'gold':o>=60?'silver':'bronze';
+ return{...r,cricket,football,posC,posF,rarC:rarity(cricket),rarF:rarity(football),ovr:cricket,pos:posC,rar:rarity(cricket)} });
 const RARL={bronze:'Bronze',silver:'Silver',gold:'Gold',elite:'Elite',legendary:'Legendary'};
-function card(pid,sz='',click=true){const p=P(pid);if(!p)return'';const r=rate(pid);const sk=eq(pid,'card','');const t=tier(xpTot(pid));
- return`<button class="fc r-${r.rar} ${sk?'s-'+sk.slice(5):''} ${sz}" ${click?`data-a="openP" data-id="${pid}"`:'tabindex="-1"'} aria-label="${safe(p.name)} card, overall ${r.ovr}"><div class="ft"><div><div class="ovr">${r.ovr}</div><div class="pos">${r.pos}</div></div><span class="rr">${RARL[r.rar]}</span></div>
+function card(pid,sz='',click=true,sport='cricket'){const p=P(pid);if(!p)return'';const r=rate(pid);const sk=eq(pid,'card','');const t=tier(xpTot(pid));const isCr=sport!=='football';const ovr=isCr?r.cricket:r.football;const pos=isCr?r.posC:r.posF;const rar=isCr?r.rarC:r.rarF;const keys=isCr?['BAT','BWL','EXP']:['ATT','GK','EXP'];const names=isCr?['BAT','BWL','EXP']:['GL','SV','EXP'];
+ return`<button class="fc r-${rar} ${sk?'s-'+sk.slice(5):''} ${sz}" ${click?`data-a="openP" data-id="${pid}"`:'tabindex="-1"'} aria-label="${safe(p.name)} ${isCr?'cricket':'football'} card, overall ${ovr}"><div class="ft"><div><div class="ovr">${ovr}</div><div class="pos">${pos}</div></div><span class="rr">${RARL[rar]}</span></div>
  <div class="fav" style="background:${pcol(p)}">${p.photo?`<img src="${safe(p.photo)}" alt="">`:`<span>${safe(p.name[0]).toUpperCase()}</span>`}</div><div class="fn">${safe(p.name)}</div><div class="ln2"></div>
- <div class="fs">${['BAT','BWL','ATT','GK','FRM','EXP'].map(k=>`<div><b>${r[k]}</b>${k}</div>`).join('')}</div><div class="fl">Lv ${t.i+1} ${t.name} · ${xpTot(pid).toLocaleString()} XP</div></button>`}
+ <div class="fs">${keys.map((k,i)=>`<div><b>${r[k]}</b>${names[i]}</div>`).join('')}</div><div class="fl">${isCr?'🏏 CRICKET':'⚽ FOOTBALL'} · Lv ${t.i+1} ${t.name} · ${xpTot(pid).toLocaleString()} XP</div></button>`}
 
 /* ---- challenges ---- */
 const rng=(pid,m,a,b)=>D.entries.reduce((s,e)=>s+(e.playerId==pid&&e.metric==m&&e.date>=a&&e.date<=b?e.amount:0),0);
@@ -617,11 +618,12 @@ PG.missions=()=>{const me=P(D.me);if(!me)return'<div class="card empty">Add a pl
  <section class="sec"><div class="sh"><h2>Weekly</h2><span class="pill">⏱ ${wd} day${wd==1?'':'s'} left</span></div>${ch.w.map(row).join('')}</section>
  <p class="mu small">Missions track the stats you log. Rewards add XP and coins — coins buy looks only, never points.</p>`};
 
-PG.cards=()=>{const ps=D.players.slice().sort((a,b)=>rate(b.id).ovr-rate(a.id).ovr);
- return`<div class="ph phr"><div><h1>Player cards</h1><p>Ratings come from real performances. Tap a card to open the profile.</p></div><button class="btn" data-a="addP">＋ Add player</button></div>
- <div class="chips" style="margin-bottom:16px">${['bronze','silver','gold','elite','legendary'].map(r=>`<span class="pill" style="background:var(--pn)"><i style="width:12px;height:12px;border-radius:3px;display:inline-block;background:var(--cbg)" class="r-${r}"></i>${RARL[r]} ${{bronze:'<60',silver:'60+',gold:'70+',elite:'80+',legendary:'88+'}[r]}</span>`).join('')}</div>
- <div class="cards">${ps.map(p=>card(p.id)).join('')}</div>
- <details class="card sec"><summary style="font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer">How ratings are calculated</summary><div class="small mu"><p><b>BAT</b> batting average and total runs · <b>BWL</b> wickets and best haul · <b>ATT</b> goals · <b>GK</b> saves · <b>FRM</b> points in the last 14 days · <b>EXP</b> matches played. Every rating runs 40–99.</p><p><b>OVR</b> leans on your two best skills (58%), then the others, form and experience. Rarity follows OVR: Bronze under 60, Silver 60+, Gold 70+, Elite 80+, Legendary 88+.</p></div></details>`};
+PG.cards=()=>{const ps=D.players.slice().sort((a,b)=>Math.max(rate(b.id).cricket,rate(b.id).football)-Math.max(rate(a.id).cricket,rate(a.id).football));
+ return`<div class="ph phr"><div><h1>Player cards</h1><p>Every player has two separate cards. Each OVR is calculated from that sport's stats and EXP.</p></div><button class="btn" data-a="addP">＋ Add player</button></div>
+ <div class="chips" style="margin-bottom:16px">${['bronze','silver','gold','elite','legendary'].map(r=>`<span class="pill" style="background:var(--pn)"><i style="width:12px;height:12px;border-radius:3px;display:inline-block;background:var(--cbg)" class="r-${r}"></i>${RARL[r]} ${ {bronze:'<60',silver:'60+',gold:'70+',elite:'80+',legendary:'88+'}[r]}</span>`).join('')}</div>
+ <section class="sec"><div class="sh"><h2>🏏 Cricket cards</h2><span class="pill cr">Batting · Bowling · EXP</span></div><div class="cards">${ps.map(p=>card(p.id,'',true,'cricket')).join('')}</div></section>
+ <section class="sec"><div class="sh"><h2>⚽ Football cards</h2><span class="pill fb">GL · SV · EXP</span></div><div class="cards">${ps.map(p=>card(p.id,'',true,'football')).join('')}</div></section>
+ <details class="card sec"><summary style="font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer">How OVR is calculated</summary><div class="small mu"><p><b>Cricket OVR</b> = Batting rating × 40% + Bowling rating × 40% + EXP rating × 20%.</p><p><b>Football OVR</b> = Goals rating × 40% + Saves rating × 40% + EXP rating × 20%.</p><p>Each attribute and OVR is capped between 40 and 99. EXP grows with matches played and is shared across both sport cards. Card rarity: Bronze under 60, Silver 60+, Gold 70+, Elite 80+, Legendary 88+.</p></div></details>`};
 
 PG.badges=()=>{const pid=S.bp||D.me;const p=P(pid);if(!p)return'';const bs=badges(pid);const cs=eq(pid,'case','case-glass');
  const lb=D.players.map(q=>({q,n:nBadges(q.id)})).sort((a,b)=>b.n-a.n);
@@ -758,6 +760,7 @@ PG.profile=()=>`<div class="ph"><h1>Profile</h1><p>League admin name and who is 
 
 PG.settings=()=>{const th=[['navy','Dark navy','linear-gradient(135deg,#070e24,#18285a 60%,#ff5a36)',1],['light','Light','linear-gradient(135deg,#eef1f8,#fff 60%,#f04a24)',1],['neon','Black neon','linear-gradient(135deg,#000,#1a1a1a 60%,#c6ff00)',1],['sunset','Sunset Stadium','linear-gradient(135deg,#1a0912,#3d1a2e 55%,#ff6b3d)',owns(D.me,'theme-sunset')],['ocean','Ocean Arena','linear-gradient(135deg,#021620,#0d3a4c 55%,#21e6c1)',owns(D.me,'theme-ocean')]];
  return`<div class="ph"><h1>Settings</h1><p>Make it yours and keep your league safe.</p></div>
+ <div class="card" style="border:1px solid rgba(255,59,92,.45);margin-bottom:16px"><h2 style="font-size:25px;margin-bottom:6px">Reset league</h2><p class="mu">Begin a new season from a clean slate. Your six player profiles will remain.</p><button class="btn d w" data-a="wipe">↻ Start a fresh league</button></div>
  <div class="card"><h2 style="font-size:28px;margin-bottom:12px">Stadium theme</h2><div class="thm">${th.map(t=>`<button class="${D.theme==t[0]?'on':''}" data-a="theme" data-t="${t[0]}" ${t[3]?'':'disabled'}><i style="background:${t[2]}"></i><span>${t[1]}${t[3]?'':' 🔒'}</span></button>`).join('')}</div><p class="mu small">Locked themes are in the rewards shop.</p></div>
  <section class="sec g2"><div class="card"><h2 style="font-size:28px">Backup & restore</h2><p class="mu">Saves players, stats, matches, missions, coins, cosmetics, photos and theme into one JSON file.</p><button class="btn w" data-a="backup">⬇ Download backup</button>
  <label class="f" for="rf">Restore from file</label><input class="in" id="rf" type="file" accept="application/json,.json" data-c="restore">
@@ -819,7 +822,7 @@ function uRecord(d){
 
 /* ================= RENDER ================= */
 const DL=[['Play',[['home','Home','home'],['live','Live match centre','live'],['umpire','Umpire Mode','target'],['missions','Missions','target'],['cards','Players & cards','cards'],['badges','Badges','badge'],['rivals','Rivalries','vs'],['season','Season & Hall of Fame','trophy'],['shop','Rewards shop','shop']]],['League',[['add','Add stats','plus'],['calendar','Calendar','cal'],['history','History','hist'],['analytics','Stats & XP','chart'],['teams','Teams','team'],['gallery','Match gallery','cam']]],['You',[['notifications','Notifications','bell'],['settings','Settings & backup','gear'],['profile','Profile','user']]]];
-function drawer(){const me=P(D.me);const groups=DL.map(g=>[g[0],g[1].map(d=>d[0]==='umpire'?(S.sport==='football'?['referee','Referee Mode',d[2]]:['umpire','Umpire Mode',d[2]]):d)]);$('drawer').innerHTML=`<div class="adm"><span class="av l" style="background:rgba(255,255,255,.92)">${safe((D.admin||'A')[0]).toUpperCase()}</span><div><div style="font-weight:600;font-size:19px">${safe(D.admin)}</div><div style="opacity:.9;font-size:14px">League Administrator${me?' · playing as '+safe(me.name):''}</div></div></div>${groups.map(g=>`<div class="dg">${g[0]}</div>`+g[1].map(d=>`<button class="dl ${S.page==d[0]?'on':''}" data-a="go" data-p="${d[0]}">${ic(d[2])}${d[1]}</button>`).join('')).join('')}`}
+function drawer(){const me=P(D.me);const groups=DL.map(g=>[g[0],g[1].map(d=>d[0]==='umpire'?(S.sport==='football'?['referee','Referee Mode',d[2]]:['umpire','Umpire Mode',d[2]]):d)]);$('drawer').innerHTML=`<div class="adm"><span class="av l" style="background:rgba(255,255,255,.92)">${safe((D.admin||'A')[0]).toUpperCase()}</span><div><div style="font-weight:600;font-size:19px">${safe(D.admin)}</div><div style="opacity:.9;font-size:14px">League Administrator${me?' · playing as '+safe(me.name):''}</div></div></div>${groups.map(g=>`<div class="dg">${g[0]}</div>`+g[1].map(d=>`<button class="dl ${S.page==d[0]?'on':''}" data-a="go" data-p="${d[0]}">${ic(d[2])}${d[1]}</button>`).join('')).join('')}<div class="dg">League controls</div><button class="dl" data-a="wipe" style="color:#ff647c;font-weight:700"><span aria-hidden="true" style="width:22px;display:inline-grid;place-items:center">↻</span>Start a fresh league</button>`}
 function dotN(){$('notifDot').classList.toggle('on',D.notifications.some(n=>!n.read));const me=P(D.me);$('coinN').textContent=me?coins(me.id):0;const c=me?claimable(me.id):0;$('misN').textContent=c;$('misN').classList.toggle('on',c>0);$('meBtn').innerHTML=me?av(me):''}
 function render(){memo.clear();document.documentElement.dataset.app=D.theme;document.body.dataset.sport=S.sport;const official=$('officialNav');if(official){official.dataset.p=S.sport==='football'?'referee':'umpire';$('officialNavLabel').textContent=S.sport==='football'?'Referee':'Umpire';}
  $('main').innerHTML=(PG[S.page]||PG.home)();
@@ -830,7 +833,7 @@ function render(){memo.clear();document.documentElement.dataset.app=D.theme;docu
  if(S.flash){const el=$('mc-'+S.flash);if(el)el.scrollIntoView({block:'center',behavior:'smooth'});S.flash=null}}
 function go(p){S.page=p;$('drawer').classList.remove('on');$('scrim').classList.remove('on');$('ov').classList.remove('on');render();if(!S.flash)scrollTo({top:0})}
 function openP(id){const p=P(id);if(!p)return;const t=tot(id),x=xpTot(id),tr=tier(x),r=rate(id);const its=xpItems(id).slice(0,6);const riv=D.rivals.filter(q=>q.includes(id));
- modal(`<div class="tilt" id="tilt">${card(id,'lg',false)}</div>
+ modal(`<div class="tilt" id="tilt">${card(id,'lg',false,S.sport==='football'?'football':'cricket')}</div>
  <div style="text-align:center;margin-top:6px"><label class="btn g s" for="pph" style="cursor:pointer">📷 Change photo</label><input id="pph" type="file" accept="image/*" data-c="pPhoto" data-id="${id}" hidden></div>
  <div class="card" style="margin-top:14px;background:var(--pn2);box-shadow:none"><div style="display:flex;justify-content:space-between;font-weight:600;font-size:14px;margin-bottom:6px"><span>${tchip(id)}</span><span>${x} XP${tr.nx?' · '+(tr.nx-x)+' to '+tr.nxn:''}</span></div><div class="xpb" style="background:var(--pn)"><b style="width:${tr.pct}%"></b></div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><span class="pill gd">₵ ${coins(id)}</span><span class="pill">🏅 ${nBadges(id)}/9</span><span class="pill">🏆 ${titles(id)} titles</span><span class="pill">🏟️ ${playedMatches(id).length} matches</span></div></div>
@@ -914,7 +917,7 @@ const A={
  copy:async()=>{try{await navigator.clipboard.writeText($('exTxt').value);toast('Copied ✓')}catch(e){$('exTxt').select();toast('Select all and copy manually')}},
  restoreTxt:()=>restore($('rtx').value),
  reseed:async()=>{if(await ask('Load the sample league?','This replaces everything currently saved.','Load sample','y')){D=seed();save();render();toast('Sample league loaded')}},
- wipe:async()=>{if(await ask('Start a fresh league?','All stats, matches, missions, coins, teams and photos will be deleted. The 6 players stay.','Start fresh')){const s=seed();D=norm({players:s.players.map(p=>({...p,note:''})),rivals:s.rivals,admin:D.admin,theme:'navy',me:'p0'});save();render();toast('Fresh league ready')}},
+ wipe:async()=>{$('drawer').classList.remove('on');$('scrim').classList.remove('on');if(await ask('Start a fresh league?','This will permanently clear match history, stats, missions, coins, teams, photos and league progress on this device. Your six player profiles will be kept. Download a backup first if you may want the old league back.','Start fresh')){const s=seed();D=norm({players:s.players.map(p=>({...p,note:''})),rivals:s.rivals,admin:D.admin,theme:'navy',me:'p0'});save();render();toast('Fresh league ready')}},
  lv:t=>{const L=D.live;if(!L||L.phase!='live')return;const pid=t.dataset.id,k=t.dataset.k;const[m,a]=LK[k];L.stats[pid]=L.stats[pid]||{};L.stats[pid][m]=(L.stats[pid][m]||0)+a;const ln=COMM[k][Math.floor(Math.random()*3)].replace('{n}',P(pid).name);L.ev.unshift({k,pid,min:Math.max(1,Math.ceil(liveMs(L)/6e4)),txt:ln});save();render();if(k=='r6'||k=='g'||k=='w')toast(ln)},
  lvUndo:()=>{const L=D.live,e=L&&L.ev.shift();if(!e)return;const[m,a]=LK[e.k];L.stats[e.pid][m]-=a;save();render()},
  lvPause:()=>{const L=D.live;if(L.running){L.elapsed+=Date.now()-L.startedAt;L.running=false}else{L.startedAt=Date.now();L.running=true}save();render()},
