@@ -20,6 +20,12 @@ h1,h2,h3,.disp{font-family:'Open Sans',sans-serif;font-weight:600;line-height:1.
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 img{max-width:100%}.mu{color:var(--mu)}.wrap{max-width:1140px;margin:0 auto;padding:0 max(16px,4vw)}.small{font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Player-card stat labels: full football names, matching the agreed stat system. */
+.fc .fs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fc .fs>div{min-width:0}
+.fc .fs>div{font-size:clamp(8px,2.1vw,11px);letter-spacing:.01em}
+.fc .fs>div b{display:block;font-size:1.55em;line-height:1.05}
 </style>
 </head>
 <body data-sport="cricket">
@@ -49,6 +55,39 @@ img{max-width:100%}.mu{color:var(--mu)}.wrap{max-width:1140px;margin:0 auto;padd
 .seg button{flex:1;min-height:44px;border:0;background:none;border-radius:999px;font-weight:600;color:var(--mu);transition:background .2s}
 .seg button.on{background:var(--sp);color:var(--on)}
 @media(max-width:430px){.srch input{padding-right:6px}.coin{padding-right:9px}}
+
+/* FC-style playstyle badges on both sport cards */
+.fc .playstyles{width:100%;display:flex;justify-content:center;gap:.28em;flex-wrap:wrap;margin:.38em 0 .18em;min-height:2.1em;align-content:center}
+.fc .playstyle{display:inline-flex;align-items:center;gap:.22em;padding:.28em .48em;border-radius:999px;background:rgba(8,15,28,.24);border:1px solid rgba(255,255,255,.42);font-size:.59em;line-height:1.15;font-weight:700;white-space:nowrap;max-width:100%}
+.fc .playstyle i{font-style:normal;font-size:1.15em}
+/* FC Mobile-inspired playstyle emblems sit OUTSIDE the card, preserving the portrait and name. */
+.fc-wrap{--w:200px;position:relative;width:var(--w);font-size:calc(var(--w)/11);display:flex;justify-content:flex-end;overflow:visible}
+.fc-wrap.sm{--w:150px}.fc-wrap.xs{--w:118px}.fc-wrap.lg{--w:min(280px,72vw)}
+.fc-wrap .ps-icons{position:absolute;top:2.65em;left:-2.35em;display:flex;flex-direction:column;gap:.18em;z-index:8;width:2.05em;}
+.fc-wrap .ps-icon{width:2.05em;height:2.25em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.03em;flex:none;clip-path:polygon(50% 0,91% 18%,100% 50%,91% 82%,50% 100%,9% 82%,0 50%,9% 18%);background:linear-gradient(145deg,#f5f8fa 0%,#9caeba 38%,#e9eef2 62%,#687c8d 100%);padding:.12em;color:#102033;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55));}
+.fc-wrap .ps-icon b{font-size:1.12em;font-weight:700;line-height:1;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.fc-wrap .ps-icon small{font-size:.43em;font-weight:900;letter-spacing:.01em;line-height:1;color:#102033;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.fc .ps-icon{width:2.05em;height:2.25em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.03em;flex:none;clip-path:polygon(50% 0,91% 18%,100% 50%,91% 82%,50% 100%,9% 82%,0 50%,9% 18%);background:linear-gradient(145deg,#f5f8fa 0%,#9caeba 38%,#e9eef2 62%,#687c8d 100%);padding:.12em;color:#102033;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55));}
+.fc .ps-icon::before{content:"";position:absolute;inset:.12em;clip-path:inherit;border:1px solid rgba(20,37,54,.65);background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(24,42,58,.08));pointer-events:none}
+.fc .ps-icon b{font-size:1.12em;font-weight:700;line-height:1;z-index:1;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.fc .ps-icon small{font-size:.43em;font-weight:900;letter-spacing:.01em;line-height:1;color:#102033;z-index:1;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+/* Requested card layout: OVR in the upper-left; identity and stats start lower. */
+.fc{padding-top:3.25em}
+.fc .ft .ovr{display:block;position:absolute;top:.32em;left:.38em;z-index:9;font-size:2.05em;line-height:1;font-weight:800;color:#fff;background:rgba(5,12,24,.84);padding:.08em .18em;border-radius:.2em;text-shadow:0 1px 2px rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.7);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.fc .ft .pos{position:absolute;top:.62em;right:.65em;z-index:4;text-align:right}
+.fc .ft .rr{position:absolute;top:2.35em;right:.72em;z-index:4}
+.fc .identity{margin:.55em 0 .4em;gap:0}
+.fc .ovr-inline{display:none}
+.fc-wrap .ps-icons{top:2.65em;left:-2.35em}
+@media(max-width:430px){.fc{padding-top:3.1em}.fc .ft .ovr{font-size:1.9em}}
+/* Final OVR visibility/layout fix: explicit label and rating at the top-left. */
+.fc{padding-top:4.15em!important}
+.fc .ft .ovr{display:flex!important;position:absolute!important;top:.22em!important;left:.28em!important;z-index:12!important;flex-direction:column!important;align-items:flex-start!important;gap:.02em!important;min-width:0!important;padding:.12em .24em!important;border-radius:.22em!important;background:rgba(5,12,24,.9)!important;border:1px solid rgba(255,255,255,.8)!important;color:#fff!important;line-height:1!important;text-align:left!important;box-shadow:0 2px 6px rgba(0,0,0,.28)!important}
+.fc .ft .ovr small{display:block!important;font-size:.48em!important;font-weight:800!important;letter-spacing:.08em!important;line-height:1!important}
+.fc .ft .ovr b{display:block!important;font-size:1.45em!important;font-weight:900!important;line-height:1!important}
+.fc .identity{margin-top:.35em!important}
+.fc-wrap .ps-icons{top:2.65em!important;left:-2.35em!important}
+@media(max-width:430px){.fc{padding-top:3.9em!important}}
 </style>
 <header class="top"><div class="wrap">
 <div class="tr">
@@ -132,6 +171,18 @@ html[data-app=neon] .hc span{background:#000;color:var(--cr)}
 @keyframes shine{0%,55%{left:-60%}100%{left:130%}}
 .fc>*{position:relative;z-index:1;flex:none}.fc .ft{display:flex;justify-content:space-between;width:100%;align-items:flex-start;text-align:left}
 .fc .ovr{font:600 2.7em/.85 'Open Sans',sans-serif}.fc .pos{font-weight:600;font-size:.72em;opacity:.9}.fc .rr{font-weight:600;font-size:.62em;padding:.2em .6em;border-radius:1em;background:rgba(0,0,0,.18)}
+/* OVR at the top-left, with playstyle icons directly underneath. */
+.fc:not(.xs) .ft .ovr{position:absolute;top:.34em;left:.38em;z-index:8;text-align:left;font-size:2.25em;line-height:1.05;font-weight:800;letter-spacing:-.04em;color:#fff;background:rgba(5,12,24,.88);padding:.12em .2em;border-radius:.2em;min-width:1.65em;text-shadow:0 1px 2px rgba(0,0,0,.55);box-shadow:0 2px 7px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.75)}
+.fc:not(.xs) .ft .pos{position:absolute;top:.62em;right:.65em;z-index:4;text-align:right}
+.fc:not(.xs) .ft .rr{position:absolute;top:2.35em;right:.72em;z-index:4}
+
+/* Compact OVR sits beside the player portrait, keeping the playstyle corner clear. */
+.fc .ft .ovr{display:none}
+.fc .identity{display:flex;align-items:center;justify-content:center;gap:.7em;width:100%;margin:.18em 0 .35em;min-width:0}
+.fc .identity .fav{margin:0;flex:none}
+.fc .ovr-inline{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:3.35em;padding:.38em .48em;border-radius:.48em;background:rgba(5,12,24,.78);border:1px solid rgba(255,255,255,.68);color:#fff;line-height:1.05;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.fc .ovr-inline small{font-size:.58em;font-weight:700;letter-spacing:.08em;opacity:.9}
+.fc .ovr-inline b{font-size:1.48em;font-weight:800;letter-spacing:-.04em}
 .fc .fav{width:4.4em;height:4.4em;border-radius:50%;margin:.2em auto .35em;display:grid;place-items:center;font:600 2.4em/1 'Open Sans',sans-serif;overflow:hidden;border:.12em solid rgba(255,255,255,.75);color:#0b1430;flex:none}
 .fc .fav{font-size:1em}.fc .fav span{font:600 2.4em/1 'Open Sans',sans-serif}.fc .fav img{width:100%;height:100%;object-fit:cover}
 .fc .fn{font:600 1.55em/1 'Open Sans',sans-serif;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -147,8 +198,8 @@ html[data-app=neon] .hc span{background:#000;color:var(--cr)}
 .s-galaxy{--cbg:radial-gradient(1.5px 1.5px at 18% 28%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 76% 18%,#fff 50%,transparent),radial-gradient(1px 1px at 64% 62%,#fff 50%,transparent),radial-gradient(2px 2px at 30% 74%,#bfe3ff 50%,transparent),radial-gradient(circle at 72% 22%,#4d6bff,#121a63 48%,#05071c);--cink:#fff}
 .s-sunset{--cbg:linear-gradient(172deg,#ffe07a,#ff7a59 38%,#ff3d77 70%,#4c0d39);--cink:#fff}
 .fc.sm{--w:150px}.fc.xs{--w:118px}.fc.lg{--w:min(280px,72vw)}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:18px 12px;justify-items:center}
-@media(max-width:420px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cards .fc{--w:min(160px,42vw)}}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:18px 12px;justify-items:center}.cards .fc-wrap{margin-left:2em}
+@media(max-width:420px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cards .fc-wrap{--w:min(160px,42vw);margin-left:2em}.cards .fc{--w:min(160px,42vw)}}
 .tilt{perspective:900px;display:flex;justify-content:center;padding:10px 0}
 </style>
 
@@ -309,6 +360,13 @@ html[data-app=light] .comm b{color:var(--cr)}
 @keyframes fall{to{top:106%;transform:translateX(50px) rotate(600deg)}}@keyframes burst{from{transform:translate(0,0);opacity:1}to{transform:translate(var(--dx),var(--dy));opacity:0}}
 .pa{display:grid;gap:10px}.pa button{display:flex;gap:14px;align-items:center;text-align:left;border:0;border-radius:18px;padding:14px;background:var(--pn2);min-height:64px}.pa b{display:block;font-size:17px}.pa .e{font-size:28px;width:44px;text-align:center}
 .lvup{text-align:center}.lvup h2{font-size:52px}.unl{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:12px 0}
+
+/* Final compact OVR placement: directly above the player portrait. */
+.fc .identity{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:.12em!important;margin:.55em 0 .3em!important}
+.fc .identity .ovr-inline{display:flex!important;flex-direction:row!important;align-items:baseline!important;justify-content:center!important;gap:.28em!important;min-width:0!important;padding:.10em .34em!important;margin:0!important;border-radius:.3em!important;font-size:.72em!important;line-height:1!important;background:rgba(5,12,24,.78)!important}
+.fc .identity .ovr-inline small{font-size:.72em!important;letter-spacing:.05em!important}
+.fc .identity .ovr-inline b{font-size:1em!important;font-weight:800!important}
+.fc .identity .fav{margin:0!important}
 </style>
 <nav class="nav" id="nav">
 <button data-a="go" data-p="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
@@ -457,10 +515,39 @@ const rate=pid=>mm('rt'+pid,()=>{const t=tot(pid);const inns=D.entries.filter(e=
  const rarity=o=>o>=88?'legendary':o>=80?'elite':o>=70?'gold':o>=60?'silver':'bronze';
  return{...r,cricket,football,posC,posF,rarC:rarity(cricket),rarF:rarity(football),ovr:cricket,pos:posC,rar:rarity(cricket)} });
 const RARL={bronze:'Bronze',silver:'Silver',gold:'Gold',elite:'Elite',legendary:'Legendary'};
-function card(pid,sz='',click=true,sport='cricket'){const p=P(pid);if(!p)return'';const r=rate(pid);const sk=eq(pid,'card','');const t=tier(xpTot(pid));const isCr=sport!=='football';const ovr=isCr?r.cricket:r.football;const pos=isCr?r.posC:r.posF;const rar=isCr?r.rarC:r.rarF;const keys=isCr?['BAT','BWL','EXP']:['ATT','GK','EXP'];const names=isCr?['BAT','BWL','EXP']:['GL','SV','EXP'];
- return`<button class="fc r-${rar} ${sk?'s-'+sk.slice(5):''} ${sz}" ${click?`data-a="openP" data-id="${pid}"`:'tabindex="-1"'} aria-label="${safe(p.name)} ${isCr?'cricket':'football'} card, overall ${ovr}"><div class="ft"><div><div class="ovr">${ovr}</div><div class="pos">${pos}</div></div><span class="rr">${RARL[rar]}</span></div>
- <div class="fav" style="background:${pcol(p)}">${p.photo?`<img src="${safe(p.photo)}" alt="">`:`<span>${safe(p.name[0]).toUpperCase()}</span>`}</div><div class="fn">${safe(p.name)}</div><div class="ln2"></div>
- <div class="fs">${keys.map((k,i)=>`<div><b>${r[k]}</b>${names[i]}</div>`).join('')}</div><div class="fl">${isCr?'🏏 CRICKET':'⚽ FOOTBALL'} · Lv ${t.i+1} ${t.name} · ${xpTot(pid).toLocaleString()} XP</div></button>`}
+function cardPlaystyles(pid,isCr,r){
+ // Assigned playstyles and levels for the six neighbourhood players.
+ const assigned={
+  p0:{cricket:[['🌀','Control Bowler','Consistent bowling',2],['🎯','Strike Bowler','Wicket-taking threat',1]],football:[['🎭','Trickster','Balanced across roles',3],['💪','Bruiser','High impact across the pitch',1]]},
+  p1:{cricket:[['⚓','Reliable Anchor','Builds steady innings',3],['⚡','Utility All-rounder','Contributes in both disciplines',2]],football:[['🎭','Trickster','Balanced across roles',2],['💪','Bruiser','High impact across the pitch',2]]},
+  p2:{cricket:[['⚡','Utility All-rounder','Contributes in both disciplines',1]],football:[['🏃','Rush out','Quickly closes down attacking space',2]]},
+  p3:{cricket:[['💥','Power Hitter','Attacking batting',2]],football:[['🎯','Clinical Finisher','Strong goal-scoring threat',1]]},
+  p4:{cricket:[['🎯','Strike Bowler','Wicket-taking threat',3],['🌀','Control Bowler','Consistent bowling',1]],football:[['🧤','Deflector','Reliable goalkeeper',2]]},
+  p5:{cricket:[['⚓','Reliable Anchor','Builds steady innings',1],['⚡','Utility All-rounder','Contributes in both disciplines',1]],football:[['👁️','Anticipate','Defensive presence',2]]}
+ };
+ const player=assigned[pid];
+ if(player)return (isCr?player.cricket:player.football).map(x=>[...x]);
+ return [];
+}
+function card(pid,sz='',click=true,sport='cricket'){
+ const p=P(pid);if(!p)return'';
+ const r=rate(pid),sk=eq(pid,'card',''),t=tier(xpTot(pid)),isCr=sport!=='football';
+ const ovr=isCr?r.cricket:r.football,pos=isCr?r.posC:r.posF,rar=isCr?r.rarC:r.rarF;
+ const keys=isCr?['BAT','BWL','EXP']:['ATT','GK','EXP'];
+ const names=isCr?['BAT','BWL','EXP']:['GOALS','SAVES','EXP'];
+ const styles=cardPlaystyles(pid,isCr,r);
+ return `<div class="fc-wrap ${sz}" style="--w:${sz==='sm'?'150px':sz==='xs'?'118px':sz==='lg'?'min(280px,72vw)':'200px'}">
+  <div class="ps-icons" aria-label="Playstyle levels">${styles.map(x=>`<span class="ps-icon" title="${safe(x[1])} · Level ${x[3]}"><b>${x[0]}</b><small>LV ${x[3]}</small></span>`).join('')}</div>
+  <button class="fc r-${rar} ${sk?'s-'+sk.slice(5):''} ${sz}" ${click?`data-a="openP" data-id="${pid}"`:'tabindex="-1"'} aria-label="${safe(p.name)} ${isCr?'cricket':'football'} card, overall ${ovr}">
+   <div class="ft"><div><div class="ovr"><small>OVR</small><b>${ovr}</b></div><div class="pos">${pos}</div></div><span class="rr">${RARL[rar]}</span></div>
+   <div class="fav" style="background:${pcol(p)}">${p.photo?`<img src="${safe(p.photo)}" alt="${safe(p.name)}">`:`<span>${safe(p.name[0]).toUpperCase()}</span>`}</div>
+   <div class="fn">${safe(p.name)}</div>
+   <div class="ln2"></div>
+   <div class="fs">${keys.map((k,i)=>`<div><b>${r[k]}</b><span>${names[i]}</span></div>`).join('')}</div>
+   <div class="fl">${isCr?'🏏 CRICKET':`⚽ FOOTBALL · Lv ${t.i+1} ${t.name} · ${xpTot(pid).toLocaleString()} XP`}</div>
+  </button>
+ </div>`;
+}
 
 /* ---- challenges ---- */
 const rng=(pid,m,a,b)=>D.entries.reduce((s,e)=>s+(e.playerId==pid&&e.metric==m&&e.date>=a&&e.date<=b?e.amount:0),0);
@@ -991,4 +1078,30 @@ render();announce();
 }
 </script>
 </body>
-</html>
+<style id="final-source-ovr-position">.fc{padding-top:3.25em!important}.fc .ft{position:relative!important;display:flex!important;justify-content:space-between!important;align-items:flex-start!important}.fc .ft .ovr{display:flex!important;position:absolute!important;top:.2em!important;left:.28em!important;right:auto!important;z-index:15!important;flex-direction:column!important;align-items:flex-start!important;font-size:1.55em!important;line-height:.95!important;padding:.08em .18em!important;background:rgba(5,12,24,.82)!important;color:#fff!important;border-radius:.2em!important}.fc .ft .ovr small{display:block!important;font-size:.48em!important;line-height:1!important}.fc .ft .ovr b{display:block!important;font-size:1em!important;line-height:1!important}.fc .fav{margin-top:.2em!important}</style></html>
+
+<style id="ovr-source-position-fix">.fc .ft{position:relative;align-items:flex-start}.fc .ft>div:first-child{display:flex;flex-direction:column;align-items:flex-start}.fc .ft .ovr{display:flex!important;position:absolute!important;top:.20em!important;left:.28em!important;right:auto!important;z-index:12!important;flex-direction:column!important;align-items:flex-start!important;font-size:1.55em!important;line-height:.95!important;padding:.08em .18em!important;background:rgba(5,12,24,.82)!important;border-radius:.2em!important;color:#fff!important}.fc .ft .ovr small{font-size:.48em!important;display:block!important;letter-spacing:.08em;line-height:1!important}.fc .ft .pos{display:block!important}.fc .fav{margin-top:.2em}</style>
+
+<style id="player-card-stats-below-name">
+.fc-wrap .fc{display:flex!important;flex-direction:column!important;align-items:center!important;gap:0!important}
+.fc-wrap .fc .fav{margin:.2em auto .35em!important}
+.fc-wrap .fc .fn{text-align:center;width:100%;margin:.05em 0 .1em!important}
+.fc-wrap .fc .ln2{flex:none;margin:.35em 0!important}
+.fc-wrap .fc .fs{order:5;margin:.1em 0 .45em!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:start!important}
+.fc-wrap .fc .fs>div{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:.18em!important;white-space:nowrap!important}
+.fc-wrap .fc .fs>div b{display:block!important}
+.fc-wrap .fc .fs>div span{display:block!important;font-size:.88em!important;line-height:1.1!important}
+.fc-wrap .fc .fl{margin-top:auto!important;text-align:center}
+</style>
+<style id="top-space-ovr-rarity-layout">
+/* Use the empty top band for the OVR on the left and rarity (Gold, etc.) on the right. */
+.fc-wrap .fc{position:relative!important;padding-top:3.65em!important}
+.fc-wrap .fc .ft{position:absolute!important;top:.38em!important;left:.48em!important;right:.48em!important;width:auto!important;height:2.55em!important;display:block!important;z-index:10!important;pointer-events:none}
+.fc-wrap .fc .ft>div:first-child{display:block!important}
+.fc-wrap .fc .ft .ovr{position:absolute!important;top:0!important;left:0!important;right:auto!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;margin:0!important;font-size:1.45em!important;line-height:.95!important;padding:.08em .18em!important}
+.fc-wrap .fc .ft .ovr small{font-size:.48em!important;line-height:1!important}
+.fc-wrap .fc .ft .ovr b{font-size:1em!important;line-height:1!important}
+.fc-wrap .fc .ft .pos{position:absolute!important;top:.45em!important;left:4.25em!important;right:auto!important;text-align:left!important}
+.fc-wrap .fc .ft .rr{position:absolute!important;top:.15em!important;right:0!important;left:auto!important;margin:0!important;font-size:.72em!important;padding:.32em .8em!important;border-radius:999px!important}
+.fc-wrap .fc .fav{margin-top:.2em!important}
+</style>
