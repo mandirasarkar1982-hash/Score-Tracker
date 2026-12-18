@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Boundary — Cricket Quiz</title>
+<style>
+:root{--bg:#07131f;--panel:#102235;--panel2:#142b40;--line:#244057;--text:#f3f7fb;--muted:#9db0c1;--lime:#c8f169;--cyan:#65d8d0;--red:#ff7777;--gold:#ffd36a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#163a45 0,transparent 32%),linear-gradient(145deg,#07131f,#091b2b 60%,#102a35);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer}.app{max-width:1120px;margin:auto;padding:24px 22px 50px}
+nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:40px}.brand{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:1.5px}.logo{width:39px;height:39px;border-radius:13px;background:var(--lime);color:#102018;display:grid;place-items:center;font-size:21px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2.5px;font-weight:700;margin-top:2px}
+.navright{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:13px}.pill{border:1px solid var(--line);padding:9px 13px;border-radius:30px;background:#0c1d2c}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:30px;align-items:center;margin-bottom:28px}.eyebrow{color:var(--lime);font-size:11px;font-weight:900;letter-spacing:3px;text-transform:uppercase}.hero h1{font-size:clamp(42px,6vw,72px);line-height:.98;letter-spacing:-3px;margin:14px 0}.hero h1 span{color:var(--lime)}.hero p{color:var(--muted);font-size:16px;line-height:1.65;max-width:510px}.hero-art{min-height:220px;border:1px solid #315064;border-radius:28px;background:linear-gradient(145deg,#173c4a,#0d2638);position:relative;overflow:hidden;display:grid;place-items:center}.stadium{position:absolute;inset:15% 8% 8%;border-radius:50%;border:2px solid #477060;transform:perspective(400px) rotateX(57deg);background:repeating-linear-gradient(90deg,#214b43 0 34px,#1b413b 34px 68px)}.ball{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff1c7,#e6a64e 45%,#9d4b24 78%);box-shadow:0 20px 50px #0008;z-index:1;display:grid;place-items:center;color:#742d1b;font-size:34px;border:3px solid #f4c77a}.artlabel{position:absolute;bottom:17px;left:20px;font-size:10px;letter-spacing:2px;color:#b4d5d0;font-weight:800}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:25px 0 30px}.stat{background:#0d2030;border:1px solid var(--line);padding:16px 18px;border-radius:17px}.stat strong{font-size:23px;display:block}.stat span{color:var(--muted);font-size:11px;letter-spacing:1px;text-transform:uppercase}
+.sectionhead{display:flex;justify-content:space-between;align-items:end;margin:28px 0 14px}.sectionhead h2{margin:0;font-size:21px}.sectionhead span{font-size:12px;color:var(--muted)}
+.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.cat{border:1px solid var(--line);background:linear-gradient(155deg,#142d42,#0d2030);border-radius:19px;padding:18px;text-align:left;color:var(--text);transition:.2s;min-height:145px}.cat:hover,.cat.active{transform:translateY(-3px);border-color:var(--lime);box-shadow:0 10px 30px #0003}.cat .icon{font-size:25px}.cat h3{margin:12px 0 4px;font-size:15px}.cat p{margin:0;color:var(--muted);font-size:11px}.cat.active{background:linear-gradient(150deg,#263e34,#142d36)}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:22px 0}.difficulty{display:flex;gap:7px;flex-wrap:wrap}.chip{border:1px solid var(--line);background:#0c1d2c;color:var(--muted);padding:9px 14px;border-radius:30px;font-size:12px}.chip.active{background:var(--lime);border-color:var(--lime);color:#172315;font-weight:800}.primary{border:0;border-radius:13px;background:var(--lime);color:#142017;font-weight:900;padding:14px 22px;box-shadow:0 8px 24px #c8f16922}.primary:hover{filter:brightness(1.06);transform:translateY(-1px)}.secondary{border:1px solid var(--line);background:#11283a;color:var(--text);border-radius:12px;padding:12px 17px}
+.quiz{display:none;background:#0d2030;border:1px solid var(--line);border-radius:24px;padding:clamp(18px,4vw,34px);margin-top:25px}.quiz.show{display:block}.quiztop{display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--muted);font-size:12px}.timer{display:inline-flex;align-items:center;gap:7px;color:var(--lime);font-weight:900;font-variant-numeric:tabular-nums}.timer.urgent{color:var(--red)}.timer-ring{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor}.quiztop .pill{color:var(--lime);font-weight:900;min-width:58px;text-align:center}.quiztop .pill.urgent{color:var(--red);border-color:#8a424b}.progress{height:6px;background:#23394a;border-radius:10px;margin:17px 0 28px;overflow:hidden}.progress div{height:100%;width:0;background:var(--lime);transition:width .3s}.qmeta{color:var(--lime);font-size:11px;font-weight:900;letter-spacing:2px;text-transform:uppercase}.question{font-size:clamp(22px,3vw,31px);line-height:1.25;margin:12px 0 24px;max-width:800px}.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}.answer{background:#142b40;color:var(--text);border:1px solid #29465d;border-radius:14px;text-align:left;padding:16px;display:flex;gap:13px;align-items:center;min-height:64px}.answer:hover{border-color:var(--cyan);background:#19364b}.answer .letter{width:30px;height:30px;flex:0 0 30px;border-radius:9px;background:#203d53;display:grid;place-items:center;color:#b9ccd8;font-size:12px;font-weight:900}.answer.correct{border-color:var(--lime);background:#203b32}.answer.wrong{border-color:var(--red);background:#402a32}.answer:disabled{cursor:default}.feedback{display:none;margin-top:16px;padding:14px 16px;border-radius:12px;background:#132c3a;color:#c5d6df;font-size:13px;line-height:1.5}.feedback.show{display:block}.quizbottom{display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:10px}.result{display:none;text-align:center;padding:28px 10px}.result.show{display:block}.result .big{font-size:64px}.result h2{font-size:34px;margin:8px}.result p{color:var(--muted)}.resultscore{font-size:50px;color:var(--lime);font-weight:900;margin:15px}
+footer{margin-top:42px;border-top:1px solid var(--line);padding-top:20px;color:#7890a3;font-size:11px;display:flex;justify-content:space-between;gap:12px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero-art{min-height:170px}.categories{grid-template-columns:repeat(2,1fr)}.controls{align-items:flex-start;flex-direction:column}.answers{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:19px}.app{padding:18px 15px 35px}.hero h1{letter-spacing:-2px}}
+
+#introScreen{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 35%,#1d4a4c 0%,#102d3c 38%,#06121e 78%);transition:opacity .65s ease,visibility .65s ease}
+#introScreen.hide{opacity:0;visibility:hidden;pointer-events:none}
+.intro-inner{width:min(760px,100%);text-align:center;position:relative}
+.intro-kicker{color:var(--lime);font-size:11px;font-weight:900;letter-spacing:5px;text-transform:uppercase}
+.intro-emblem{width:116px;height:116px;border-radius:50%;margin:28px auto 24px;display:grid;place-items:center;font-size:55px;background:radial-gradient(circle at 30% 25%,#fff2c8,#e6ad55 48%,#9b4c29 80%);box-shadow:0 0 0 12px #ffffff0a,0 0 70px #c8f16935;animation:floatBall 3s ease-in-out infinite}
+.intro-title{font-size:clamp(48px,10vw,92px);line-height:.9;letter-spacing:-5px;font-weight:1000;margin:0}
+.intro-title span{color:var(--lime)}
+.intro-copy{color:#b2c5d0;font-size:15px;line-height:1.7;margin:22px auto 30px;max-width:440px}
+.intro-enter{border:0;border-radius:14px;padding:16px 28px;background:var(--lime);color:#142017;font-weight:1000;letter-spacing:1px;box-shadow:0 10px 35px #c8f1692a}
+.intro-enter:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.intro-foot{color:#7893a5;font-size:10px;letter-spacing:3px;margin-top:30px}
+@keyframes floatBall{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-10px) rotate(8deg)}}
+@media(prefers-reduced-motion:reduce){.intro-emblem{animation:none}}
+
+</style>
+</head>
+<body>
+
+<div id="introScreen" role="dialog" aria-label="Welcome to Boundary">
+  <div class="intro-inner">
+    <div class="intro-kicker">The ultimate cricket quiz experience</div>
+    <div class="intro-emblem" aria-hidden="true">🏏</div>
+    <h1 class="intro-title">BOUND<span>ARY</span></h1>
+    <p class="intro-copy">Every ball has a story. Every question is a challenge.<br>Step onto the pitch and test your cricket knowledge.</p>
+    <button class="intro-enter" id="enterApp">ENTER THE ARENA&nbsp; →</button>
+    <div class="intro-foot">THINK FAST · PLAY SMART · OWN THE GAME</div>
+  </div>
+</div>
+
+<div class="app">
+<nav><div class="brand"><div class="logo">🏏</div><div>BOUNDARY<small>THE CRICKET QUIZ CLUB</small></div></div><div class="navright"><span class="pill">● PLAY MODE</span><span>Season 01</span></div></nav>
+<section class="hero">
+<div><div class="eyebrow">Think fast. Play smart.</div><h1>How well do you<br><span>know cricket?</span></h1><p>From iconic World Cup moments to tricky rules and legendary players — step up to the crease and prove your cricket knowledge.</p></div>
+<div class="hero-art"><div class="stadium"></div><div class="ball">🏏</div><div class="artlabel">YOUR NEXT INNINGS STARTS HERE</div></div>
+</section>
+<div class="stats"><div class="stat"><strong id="statQuestions">20+</strong><span>Questions in the club</span></div><div class="stat"><strong>4</strong><span>Quiz categories</span></div><div class="stat"><strong>∞</strong><span>Bragging rights</span></div></div>
+<div class="sectionhead"><h2>Choose your pitch</h2><span>Pick a category to begin</span></div>
+<div class="categories" id="categories">
+<button class="cat active" data-cat="all"><div class="icon">🏆</div><h3>Mixed Challenge</h3><p>A little bit of everything</p></button>
+<button class="cat" data-cat="rules"><div class="icon">📘</div><h3>Rules & Laws</h3><p>Know your cricket laws</p></button>
+<button class="cat" data-cat="legends"><div class="icon">⭐</div><h3>Players & Legends</h3><p>Greats of the game</p></button>
+<button class="cat" data-cat="worldcup"><div class="icon">🌍</div><h3>World Cup</h3><p>Big tournament moments</p></button>
+</div>
+<div class="controls"><div><div class="sectionhead" style="margin:0 0 9px"><h2 style="font-size:14px">Select difficulty</h2></div><div class="difficulty"><button class="chip active" data-diff="all">All levels</button><button class="chip" data-diff="Easy">Easy</button><button class="chip" data-diff="Medium">Medium</button><button class="chip" data-diff="Hard">Hard</button></div></div><button class="primary" id="startBtn">START QUIZ&nbsp; →</button></div>
+<section class="quiz" id="quiz">
+<div class="quiztop"><span id="qcount">QUESTION 01 / 10</span><span id="timer" class="pill" aria-live="polite">⏱ 7s</span><span id="scorelive">SCORE: 0</span></div><div class="progress"><div id="bar"></div></div>
+<div id="questionArea"><div class="qmeta" id="qmeta">MIXED CHALLENGE · EASY</div><div class="question" id="question">Question text</div><div class="answers" id="answers"></div><div class="feedback" id="feedback"></div><div class="quizbottom"><span style="color:var(--muted);font-size:12px" id="hint">Choose one answer.</span><button class="primary" id="nextBtn" disabled>NEXT QUESTION →</button></div></div>
+<div class="result" id="result"><div class="big">🏆</div><div class="eyebrow">INNINGS COMPLETE</div><h2 id="resultTitle">Well played!</h2><div class="resultscore" id="finalScore">0 / 10</div><p id="resultText">Your cricket knowledge is growing.</p><button class="primary" id="againBtn">PLAY AGAIN ↻</button></div>
+</section>
+<footer><span>BOUNDARY · CRICKET QUIZ CLUB</span><span>Prototype v1.0 · Built for the love of cricket</span></footer>
+</div>
+<script>
+const bank=[
+{cat:'rules',diff:'Easy',q:'How many legal deliveries are there in a standard over?',a:['4','5','6','8'],c:2,why:'A standard over consists of six legal deliveries. Wides and no-balls do not count as legal balls.'},
+{cat:'rules',diff:'Easy',q:'What is the term for a batter scoring zero runs before being dismissed?',a:['Duck','Maiden','Bye',' yorker'],c:0,why:'A score of zero when dismissed is commonly called a duck.'},
+{cat:'rules',diff:'Medium',q:'If a bowler delivers a no-ball, what is awarded to the batting side in standard limited-overs cricket?',a:['One penalty run','Two penalty runs','Five penalty runs','No run'],c:0,why:'A no-ball normally gives the batting side one penalty run, with any runs scored off the delivery added separately.'},
+{cat:'rules',diff:'Medium',q:'What does LBW stand for?',a:['Leg Before Wicket','Line Behind Wicket','Leg Beyond Wide','Last Ball Wicket'],c:0,why:'LBW stands for Leg Before Wicket, a method of dismissal governed by several conditions.'},
+{cat:'rules',diff:'Hard',q:'Can a batter be run out if the ball is not touched by a fielder after being hit?',a:['No, never','Yes, if the wicket is fairly put down while the batter is out of the ground','Only from a no-ball','Only after an appeal is withdrawn'],c:1,why:'A batter can be run out while out of their ground when the wicket is fairly put down, even if the ball has not been touched by another fielder after the hit.'},
+{cat:'legends',diff:'Easy',q:'Which Indian batter is famously known as the “Master Blaster”?',a:['Rahul Dravid','Sunil Gavaskar','Sachin Tendulkar','Virender Sehwag'],c:2,why:'Sachin Tendulkar is widely known by the nickname “Master Blaster”.'},
+{cat:'legends',diff:'Easy',q:'Which cricketer is popularly called “King Kohli”?',a:['Rohit Sharma','Virat Kohli','Sourav Ganguly','MS Dhoni'],c:1,why:'“King Kohli” is a popular nickname for Virat Kohli.'},
+{cat:'legends',diff:'Medium',q:'Who was the first batter to score a double century in men’s ODI cricket?',a:['Rohit Sharma','Virender Sehwag','Sachin Tendulkar','Chris Gayle'],c:2,why:'Sachin Tendulkar became the first man to score a double century in an ODI, in 2010.'},
+{cat:'legends',diff:'Hard',q:'Which bowler is known for the “Doosra” delivery and was a leading off-spinner for Pakistan?',a:['Wasim Akram','Saqlain Mushtaq','Shoaib Akhtar','Waqar Younis'],c:1,why:'Saqlain Mushtaq is credited with developing and popularising the doosra.'},
+{cat:'worldcup',diff:'Easy',q:'Which country won the 2011 Men’s ODI Cricket World Cup?',a:['Australia','Sri Lanka','India','Pakistan'],c:2,why:'India won the 2011 final against Sri Lanka in Mumbai.'},
+{cat:'worldcup',diff:'Easy',q:'Which team won the inaugural Men’s T20 World Cup in 2007?',a:['India','Pakistan','Australia','South Africa'],c:0,why:'India won the inaugural 2007 Men’s T20 World Cup, defeating Pakistan in the final.'},
+{cat:'worldcup',diff:'Medium',q:'Which country hosted the 1992 Men’s Cricket World Cup along with Australia?',a:['India','New Zealand','England','South Africa'],c:1,why:'The 1992 World Cup was jointly hosted by Australia and New Zealand.'},
+{cat:'worldcup',diff:'Hard',q:'Which team won the 2019 Men’s ODI World Cup?',a:['Australia','New Zealand','England','India'],c:2,why:'England won the 2019 final after the match and Super Over were tied, on the boundary-count rule then in force.'},
+{cat:'worldcup',diff:'Medium',q:'In which year did India win its first Men’s ODI Cricket World Cup?',a:['1975','1983','1987','1992'],c:1,why:'India won its first Men’s ODI World Cup in 1983, defeating the West Indies in the final.'},
+{cat:'rules',diff:'Hard',q:'What is a “maiden over”?',a:['An over with no legal balls','An over in which no runs are scored off the bat or as extras','An over with a wicket on every ball','An over bowled by a new bowler'],c:1,why:'A maiden over is one in which the bowler concedes no runs. Byes and leg-byes are not charged to the bowler, so scorecard context matters.'},
+{cat:'legends',diff:'Medium',q:'Which former Australian captain was nicknamed “Punter”?',a:['Ricky Ponting','Steve Waugh','Michael Clarke','Allan Border'],c:0,why:'Ricky Ponting was widely known by the nickname “Punter”.'},
+{cat:'worldcup',diff:'Hard',q:'Which nation won the 2023 Men’s ODI Cricket World Cup?',a:['India','Australia','England','New Zealand'],c:1,why:'Australia defeated India in the 2023 final to win their sixth Men’s ODI World Cup title.'},
+{cat:'legends',diff:'Hard',q:'Who took the most wickets in Test cricket (men) as of the end of 2024?',a:['Shane Warne','James Anderson','Muttiah Muralitharan','Anil Kumble'],c:2,why:'Muttiah Muralitharan holds the men’s Test record with 800 wickets.'}
+];
+let category='all',difficulty='all',questions=[],index=0,score=0,locked=false,timerId=null,timeLeft=0;
+const $=id=>document.getElementById(id);
+document.querySelectorAll('.cat').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.cat').forEach(x=>x.classList.remove('active'));b.classList.add('active');category=b.dataset.cat}));
+document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');difficulty=b.dataset.diff}));
+function start(){stopTimer();let pool=bank.filter(q=>(category==='all'||q.cat===category)&&(difficulty==='all'||q.diff===difficulty));if(pool.length<1){alert('No questions in this combination yet. Try another difficulty.');return}questions=[...pool].sort(()=>Math.random()-.5).slice(0,Math.min(10,pool.length));index=0;score=0;locked=false;$('quiz').classList.add('show');$('questionArea').style.display='block';$('result').classList.remove('show');render();$('quiz').scrollIntoView({behavior:'smooth',block:'start'})}
+function stopTimer(){if(timerId!==null){clearInterval(timerId);timerId=null}}
+function startTimer(){
+  stopTimer();
+  timeLeft=questions[index].diff==='Hard'?12:7;
+  updateTimer();
+  timerId=setInterval(()=>{
+    timeLeft--;
+    updateTimer();
+    if(timeLeft<=0){stopTimer();timeExpired()}
+  },1000);
+}
+function updateTimer(){
+  $('timer').textContent=`⏱ ${timeLeft}s`;
+  $('timer').classList.toggle('urgent',timeLeft<=3);
+}
+function timeExpired(){
+  if(locked)return;
+  locked=true;
+  const q=questions[index];
+  const buttons=[...$('answers').children];
+  buttons.forEach((button,i)=>{
+    button.disabled=true;
+    if(i===q.c)button.classList.add('correct');
+  });
+  $('feedback').innerHTML=`<strong style="color:var(--red)">Time's up!</strong> ${q.why}`;
+  $('feedback').classList.add('show');
+  $('hint').textContent='The correct answer is highlighted. Move on when ready.';
+  $('nextBtn').disabled=false;
+}
+function render(){stopTimer();locked=false;let q=questions[index];$('qcount').textContent=`QUESTION ${String(index+1).padStart(2,'0')} / ${questions.length}`;$('scorelive').textContent=`SCORE: ${score}`;$('bar').style.width=`${index/questions.length*100}%`;$('qmeta').textContent=`${q.cat.toUpperCase()} · ${q.diff.toUpperCase()}`;$('question').textContent=q.q;$('answers').innerHTML='';$('feedback').classList.remove('show');$('feedback').textContent='';$('hint').textContent='Choose one answer to lock in your pick.';$('nextBtn').disabled=true;$('nextBtn').textContent=index===questions.length-1?'SEE RESULTS →':'NEXT QUESTION →';q.a.forEach((answer,i)=>{let b=document.createElement('button');b.className='answer';b.innerHTML=`<span class="letter">${String.fromCharCode(65+i)}</span><span>${answer}</span>`;b.addEventListener('click',()=>choose(i));$('answers').appendChild(b)});startTimer()}
+function choose(choice){if(locked)return;stopTimer();locked=true;let q=questions[index],buttons=[...$('answers').children];buttons.forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add('correct');if(i===choice&&i!==q.c)b.classList.add('wrong')});if(choice===q.c)score++;$('scorelive').textContent=`SCORE: ${score}`;$('feedback').innerHTML=`<strong style="color:${choice===q.c?'var(--lime)':'var(--gold)'}">${choice===q.c?'That’s right!':'Not quite.'}</strong> ${q.why}`;$('feedback').classList.add('show');$('hint').textContent=choice===q.c?'Nice shot!':'Good learning moment — keep going.';$('nextBtn').disabled=false}
+function next(){if(!locked)return;stopTimer();if(index<questions.length-1){index++;render()}else{ $('questionArea').style.display='none';$('result').classList.add('show');$('bar').style.width='100%';$('finalScore').textContent=`${score} / ${questions.length}`;let pct=score/questions.length;$('resultTitle').textContent=pct===1?'Perfect innings!':pct>=.7?'Brilliant batting!':pct>=.4?'Good effort!':'Back to the nets!';$('resultText').textContent=`You answered ${score} out of ${questions.length} questions correctly. ${pct>=.7?'Your cricket knowledge is in great form.':'Play another round and build your score.'}`}}
+
+$('enterApp').addEventListener('click',()=>{
+  $('introScreen').classList.add('hide');
+  setTimeout(()=>$('introScreen').remove(),700);
+});
+
+$('startBtn').addEventListener('click',start);$('nextBtn').addEventListener('click',next);$('againBtn').addEventListener('click',start);
+</script>
+</body></html>
