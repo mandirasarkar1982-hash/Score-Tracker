@@ -29,6 +29,44 @@ img{max-width:100%}.mu{color:var(--mu)}.wrap{max-width:1140px;margin:0 auto;padd
 </style>
 </head>
 <body data-sport="cricket">
+
+<!-- Sports Hub Option A: Stadium welcome intro -->
+<section id="stadiumIntro" aria-label="Sports Hub welcome screen">
+  <div class="intro-lights"><span></span><span></span><span></span><span></span></div>
+  <div class="intro-content">
+    <div class="intro-mark"><span class="mark-ball">🏏</span><span class="mark-divider"></span><span class="mark-ball">⚽</span></div>
+    <div class="intro-kicker">THE NEIGHBOURHOOD LEAGUE</div>
+    <h1>SPORTS <em>HUB</em></h1>
+    <p class="intro-tagline">Every Match. Every Player.<br><strong>Every Moment.</strong></p>
+    <div class="intro-stadium" aria-hidden="true">
+      <div class="stand stand-back"></div><div class="stand stand-front"></div>
+      <div class="field"><div class="field-line halfway"></div><div class="field-circle"></div><div class="pitch"></div><div class="field-line goal-left"></div><div class="field-line goal-right"></div></div>
+      <div class="intro-glow"></div>
+    </div>
+    <button id="enterSportsHub" class="intro-enter">GET STARTED <span>→</span></button>
+    <button id="skipSportsIntro" class="intro-skip">Skip intro</button>
+    <div class="intro-foot">CRICKET <b>•</b> FOOTBALL <b>•</b> COMMUNITY</div>
+  </div>
+</section>
+<style id="stadium-intro-styles">
+#stadiumIntro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 36%,rgba(30,105,102,.34),transparent 43%),linear-gradient(180deg,#07162c 0%,#081329 48%,#030914 100%);color:#f5f8ff;font-family:'Open Sans',Arial,sans-serif;isolation:isolate}
+#stadiumIntro:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(112deg,transparent 0 8%,rgba(255,255,255,.012) 8.1% 8.25%,transparent 8.35% 16%);pointer-events:none}
+#stadiumIntro .intro-content{width:min(920px,100%);min-height:100%;padding:clamp(34px,7vh,72px) 22px 26px;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;z-index:2}
+#stadiumIntro .intro-mark{display:flex;align-items:center;gap:16px;margin-bottom:22px}.intro-mark .mark-ball{width:48px;height:48px;border-radius:16px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;font-size:25px;box-shadow:0 8px 28px rgba(0,0,0,.24)}.intro-mark .mark-divider{height:32px;width:1px;background:rgba(255,255,255,.3)}
+#stadiumIntro .intro-kicker{font-size:11px;letter-spacing:.34em;font-weight:700;color:#a8c5d7}#stadiumIntro h1{font-size:clamp(42px,9vw,82px);line-height:.98;letter-spacing:.045em;font-weight:800;margin:12px 0 14px;text-shadow:0 8px 30px rgba(0,0,0,.45)}#stadiumIntro h1 em{font-style:normal;color:#55e29b}#stadiumIntro .intro-tagline{font-size:clamp(17px,3vw,24px);line-height:1.5;color:#c6d5e6;margin:0;letter-spacing:.015em}#stadiumIntro .intro-tagline strong{color:#fff}
+#stadiumIntro .intro-stadium{position:relative;width:min(780px,100%);height:clamp(170px,29vh,260px);margin:22px auto 20px;overflow:hidden;clip-path:polygon(5% 0,95% 0,100% 100%,0 100%);background:linear-gradient(180deg,rgba(5,13,29,.05),rgba(3,10,20,.65))}
+#stadiumIntro .stand{position:absolute;left:0;right:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.14) 0 2px,transparent 2px 13px),linear-gradient(180deg,#344b66,#101d32);opacity:.65;clip-path:polygon(0 0,100% 0,94% 100%,6% 100%)}#stadiumIntro .stand-back{height:52%;top:0;transform:perspective(200px) rotateX(-8deg)}#stadiumIntro .stand-front{height:25%;top:35%;opacity:.42;filter:brightness(1.3)}
+#stadiumIntro .field{position:absolute;left:5%;right:5%;bottom:-20%;height:70%;border-radius:50% 50% 0 0/18% 18% 0 0;background:repeating-linear-gradient(90deg,#116c4c 0 12%,#147b55 12% 24%);border:2px solid rgba(176,255,217,.65);box-shadow:0 -12px 50px rgba(37,226,145,.18);transform:perspective(400px) rotateX(17deg)}#stadiumIntro .field-line{position:absolute;border:1px solid rgba(226,255,240,.65)}#stadiumIntro .halfway{left:0;right:0;top:43%;border-width:1px 0 0}.field-circle{position:absolute;left:50%;top:43%;width:90px;height:90px;border:1px solid rgba(226,255,240,.65);border-radius:50%;transform:translate(-50%,-50%)}#stadiumIntro .pitch{position:absolute;left:46%;top:22%;width:8%;height:42%;background:rgba(195,190,132,.42);border:1px solid rgba(255,255,255,.35)}#stadiumIntro .goal-left{left:8%;top:25%;height:38%;width:14%;border-left:0;border-radius:0 50% 50% 0}#stadiumIntro .goal-right{right:8%;top:25%;height:38%;width:14%;border-right:0;border-radius:50% 0 0 50%}
+#stadiumIntro .intro-glow{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 70%,rgba(67,255,171,.18),transparent 58%)}#stadiumIntro .intro-lights{position:absolute;inset:0;pointer-events:none}.intro-lights span{position:absolute;top:5%;width:34vw;height:44vh;background:linear-gradient(180deg,rgba(213,246,255,.22),transparent 80%);filter:blur(20px);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);opacity:.5}.intro-lights span:nth-child(1){left:-6%;transform:rotate(8deg)}.intro-lights span:nth-child(2){left:22%;opacity:.23}.intro-lights span:nth-child(3){right:22%;opacity:.23}.intro-lights span:nth-child(4){right:-6%;transform:rotate(-8deg)}
+#stadiumIntro .intro-enter{border:0;border-radius:999px;padding:15px 28px;min-width:210px;background:linear-gradient(110deg,#2ccf83,#65edaa);color:#062418;font-size:14px;font-weight:900;letter-spacing:.12em;box-shadow:0 10px 35px rgba(40,221,137,.25);cursor:pointer;transition:transform .2s,filter .2s}#stadiumIntro .intro-enter:hover{transform:translateY(-2px);filter:brightness(1.08)}#stadiumIntro .intro-enter span{font-size:20px;margin-left:14px;vertical-align:-1px}#stadiumIntro .intro-skip{border:0;background:none;color:#a9bdd0;padding:12px 20px;font-size:12px;cursor:pointer}#stadiumIntro .intro-foot{margin-top:auto;padding-top:22px;color:#8098ad;font-size:10px;letter-spacing:.22em}#stadiumIntro .intro-foot b{color:#52dfa0;padding:0 8px}
+#stadiumIntro.leaving{animation:introOut .65s ease forwards}@keyframes introOut{to{opacity:0;visibility:hidden;transform:scale(1.025)}}
+@media(max-height:650px){#stadiumIntro .intro-content{padding-top:18px}#stadiumIntro .intro-mark{margin-bottom:10px}.intro-mark .mark-ball{width:38px;height:38px}#stadiumIntro h1{margin:7px 0 8px}#stadiumIntro .intro-stadium{height:145px;margin:12px auto}#stadiumIntro .intro-foot{padding-top:8px}}
+@media(prefers-reduced-motion:reduce){#stadiumIntro.leaving{animation:none;opacity:0;visibility:hidden}}
+</style>
+<script>
+(()=>{const intro=document.getElementById('stadiumIntro');if(!intro)return;const enter=()=>{intro.classList.add('leaving');setTimeout(()=>intro.remove(),680)};document.getElementById('enterSportsHub').addEventListener('click',enter);document.getElementById('skipSportsIntro').addEventListener('click',enter);})();
+</script>
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="mg-common" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ff5e6"/><stop offset="1" stop-color="#16857b"/></linearGradient>
 <linearGradient id="mg-rare" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ccfff"/><stop offset="1" stop-color="#1f4fd0"/></linearGradient>
